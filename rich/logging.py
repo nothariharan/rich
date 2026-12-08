@@ -5,7 +5,8 @@ import os
 from datetime import datetime
 from logging import Handler, LogRecord
 from types import ModuleType
-from typing import TYPE_CHECKING, ClassVar, Iterable
+from typing import TYPE_CHECKING, ClassVar
+from collections.abc import Iterable
 
 if TYPE_CHECKING:
     from ._log_render import FormatTimeCallable
@@ -130,20 +131,14 @@ class RichHandler(Handler):
             Text: A tuple of the style and level name.
         """
         level_name = record.levelname
-        level_text = Text.styled(
-            level_name.ljust(8), f"logging.level.{level_name.lower()}"
-        )
+        level_text = Text.styled(level_name.ljust(8), f"logging.level.{level_name.lower()}")
         return level_text
 
     def emit(self, record: LogRecord) -> None:
         """Invoked by logging."""
         message = self.format(record)
         traceback = None
-        if (
-            self.rich_tracebacks
-            and record.exc_info
-            and record.exc_info != (None, None, None)
-        ):
+        if self.rich_tracebacks and record.exc_info and record.exc_info != (None, None, None):
             exc_type, exc_value, exc_traceback = record.exc_info
             assert exc_type is not None
             assert exc_value is not None

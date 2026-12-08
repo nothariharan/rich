@@ -97,9 +97,7 @@ def test_parse():
     assert Style.parse("") == Style()
     assert Style.parse("red") == Style(color="red")
     assert Style.parse("not bold") == Style(bold=False)
-    assert Style.parse("bold red on black") == Style(
-        color="red", bgcolor="black", bold=True
-    )
+    assert Style.parse("bold red on black") == Style(color="red", bgcolor="black", bold=True)
     assert Style.parse("bold link https://example.org") == Style(
         bold=True, link="https://example.org"
     )
@@ -142,9 +140,7 @@ def test_get_html_style():
 
 
 def test_chain():
-    assert Style.chain(Style(color="red"), Style(bold=True)) == Style(
-        color="red", bold=True
-    )
+    assert Style.chain(Style(color="red"), Style(bold=True)) == Style(color="red", bold=True)
 
 
 def test_copy():
@@ -155,10 +151,7 @@ def test_copy():
 
 def test_render():
     assert Style(color="red").render("foo", color_system=None) == "foo"
-    assert (
-        Style(color="red", bgcolor="black", bold=True).render("foo")
-        == "\x1b[1;31;40mfoo\x1b[0m"
-    )
+    assert Style(color="red", bgcolor="black", bold=True).render("foo") == "\x1b[1;31;40mfoo\x1b[0m"
     assert Style().render("foo") == "foo"
 
 
@@ -194,9 +187,7 @@ def test_pick_first():
 
 
 def test_background_style():
-    assert Style(bold=True, color="yellow", bgcolor="red").background_style == Style(
-        bgcolor="red"
-    )
+    assert Style(bold=True, color="yellow", bgcolor="red").background_style == Style(bgcolor="red")
 
 
 def test_without_color():
@@ -232,9 +223,7 @@ def test_on():
 
 
 def test_clear_meta_and_links():
-    style = Style.parse("bold red on black link https://example.org") + Style.on(
-        click="CLICK"
-    )
+    style = Style.parse("bold red on black link https://example.org") + Style.on(click="CLICK")
 
     assert style.meta == {"@click": "CLICK"}
     assert style.link == "https://example.org"
@@ -256,9 +245,7 @@ def test_clear_meta_and_links():
 def test_clear_meta_and_links_clears_hash():
     """Regression test for https://github.com/Textualize/rich/issues/2942."""
 
-    style = Style.parse("bold red on black link https://example.org") + Style.on(
-        click="CLICK"
-    )
+    style = Style.parse("bold red on black link https://example.org") + Style.on(click="CLICK")
     hash(style)  # Force hash caching.
 
     assert style._hash is not None

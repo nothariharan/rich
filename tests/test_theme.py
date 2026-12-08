@@ -34,7 +34,7 @@ def test_read():
     theme = Theme({"warning": "red"})
     with tempfile.TemporaryDirectory("richtheme") as name:
         filename = os.path.join(name, "theme.cfg")
-        with open(filename, "wt") as write_theme:
+        with open(filename, "w") as write_theme:
             write_theme.write(theme.config)
         load_theme = Theme.read(filename)
         assert theme.styles == load_theme.styles

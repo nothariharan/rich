@@ -146,6 +146,4 @@ def test_vertical_center():
     print(repr(result))
     expected = "   \n   \nfoo\n   \n   \n   \n"
     assert result == expected
-    assert Measurement.get(console, console.options, vertical_center) == Measurement(
-        3, 3
-    )
+    assert Measurement.get(console, console.options, vertical_center) == Measurement(3, 3)

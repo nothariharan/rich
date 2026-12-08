@@ -3,7 +3,8 @@ from __future__ import annotations
 import sys
 from threading import Event, RLock, Thread
 from types import TracebackType
-from typing import IO, TYPE_CHECKING, Any, Callable, TextIO, cast
+from typing import IO, TYPE_CHECKING, Any, TextIO, cast
+from collections.abc import Callable
 
 from . import get_console
 from .console import Console, ConsoleRenderable, Group, RenderableType, RenderHook
@@ -22,7 +23,7 @@ if TYPE_CHECKING:
 class _RefreshThread(Thread):
     """A thread that calls refresh() at regular intervals."""
 
-    def __init__(self, live: "Live", refresh_per_second: float) -> None:
+    def __init__(self, live: Live, refresh_per_second: float) -> None:
         self.live = live
         self.refresh_per_second = refresh_per_second
         self.done = Event()
@@ -90,9 +91,7 @@ class Live(JupyterMixin, RenderHook):
 
         self.vertical_overflow = vertical_overflow
         self._get_renderable = get_renderable
-        self._live_render = LiveRender(
-            self.get_renderable(), vertical_overflow=vertical_overflow
-        )
+        self._live_render = LiveRender(self.get_renderable(), vertical_overflow=vertical_overflow)
         self._nested = False
 
     @property
@@ -102,9 +101,7 @@ class Live(JupyterMixin, RenderHook):
 
     def get_renderable(self) -> RenderableType:
         renderable = (
-            self._get_renderable()
-            if self._get_renderable is not None
-            else self._renderable
+            self._get_renderable() if self._get_renderable is not None else self._renderable
         )
         return renderable or ""
 
@@ -275,19 +272,13 @@ class Live(JupyterMixin, RenderHook):
                 with self.console:
                     self.console.print(Control())
 
-    def process_renderables(
-        self, renderables: list[ConsoleRenderable]
-    ) -> list[ConsoleRenderable]:
+    def process_renderables(self, renderables: list[ConsoleRenderable]) -> list[ConsoleRenderable]:
         """Process renderables to restore cursor and display progress."""
         self._live_render.vertical_overflow = self.vertical_overflow
         if self.console.is_interactive:
             # lock needs acquiring as user can modify live_render renderable at any time unlike in Progress.
             with self._lock:
-                reset = (
-                    Control.home()
-                    if self._alt_screen
-                    else self._live_render.position_cursor()
-                )
+                reset = Control.home() if self._alt_screen else self._live_render.position_cursor()
                 renderables = [reset, *renderables, self._live_render]
         elif (
             not self._started and not self.transient

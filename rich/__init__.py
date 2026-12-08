@@ -1,7 +1,8 @@
 """Rich text and beautiful formatting in the terminal."""
 
 import os
-from typing import IO, TYPE_CHECKING, Any, Callable
+from typing import IO, TYPE_CHECKING, Any
+from collections.abc import Callable
 
 from ._extension import load_ipython_extension  # noqa: F401
 

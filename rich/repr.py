@@ -1,5 +1,6 @@
 from functools import partial
-from typing import Any, Callable, Iterable, TypeVar, overload
+from typing import Any, TypeVar, overload
+from collections.abc import Callable, Iterable
 
 T = TypeVar("T")
 
@@ -48,8 +49,7 @@ def auto(
                     append(repr(arg))
             if angular:
                 return f"<{self.__class__.__name__} {' '.join(repr_str)}>"
-            else:
-                return f"{self.__class__.__name__}({', '.join(repr_str)})"
+            return f"{self.__class__.__name__}({', '.join(repr_str)})"
 
         def auto_rich_repr(self: type[T]) -> Result:
             """Auto generate __rich_rep__ from signature of __init__"""
@@ -69,9 +69,7 @@ def auto(
                         else:
                             yield param.name, getattr(self, param.name), param.default
             except Exception as error:
-                raise ReprError(
-                    f"Failed to auto generate __rich_repr__; {error}"
-                ) from None
+                raise ReprError(f"Failed to auto generate __rich_repr__; {error}") from None
 
         if not hasattr(cls, "__rich_repr__"):
             auto_rich_repr.__doc__ = "Build a rich repr"
@@ -85,8 +83,7 @@ def auto(
 
     if cls is None:
         return partial(do_replace, angular=angular)
-    else:
-        return do_replace(cls, angular=angular)
+    return do_replace(cls, angular=angular)
 
 
 @overload
@@ -102,8 +99,7 @@ def rich_repr(
 ) -> type[T] | Callable[[type[T]], type[T]]:
     if cls is None:
         return auto(angular=angular)
-    else:
-        return auto(cls)
+    return auto(cls)
 
 
 if __name__ == "__main__":

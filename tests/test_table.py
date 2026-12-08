@@ -1,5 +1,3 @@
-# encoding=utf-8
-
 import io
 from textwrap import dedent
 
@@ -116,9 +114,9 @@ def test_init_append_column():
 
 def test_rich_measure():
     console = Console()
-    assert Table("test_header", width=-1).__rich_measure__(
-        console, console.options
-    ) == Measurement(0, 0)
+    assert Table("test_header", width=-1).__rich_measure__(console, console.options) == Measurement(
+        0, 0
+    )
     # Check __rich_measure__() for a positive width passed as an argument
     assert Table("test_header", width=None).__rich_measure__(
         console, console.options.update_width(10)
@@ -129,9 +127,7 @@ def test_min_width():
     table = Table("foo", min_width=30)
     table.add_row("bar")
     console = Console()
-    assert table.__rich_measure__(
-        console, console.options.update_width(100)
-    ) == Measurement(30, 30)
+    assert table.__rich_measure__(console, console.options.update_width(100)) == Measurement(30, 30)
     console = Console(color_system=None)
     console.begin_capture()
     console.print(table)
@@ -299,9 +295,7 @@ def test_section():
 def test_placement_table_box_elements(show_header, show_footer, expected):
     """Ensure box drawing characters correctly positioned."""
 
-    table = Table(
-        box=box.ASCII, show_header=show_header, show_footer=show_footer, padding=0
-    )
+    table = Table(box=box.ASCII, show_header=show_header, show_footer=show_footer, padding=0)
 
     # content rows indicated by numerals, pure dividers by letters
     table.box.__dict__.update(
@@ -368,9 +362,7 @@ def test_columns_highlight_added_by_add_row() -> None:
     output = console.export_text(styles=True)
     print(repr(output))
 
-    expected = (
-        "┌───┬───────┐\n│ \x1b[1;36m1\x1b[0m │ \x1b[32m'FOO'\x1b[0m │\n└───┴───────┘\n"
-    )
+    expected = "┌───┬───────┐\n│ \x1b[1;36m1\x1b[0m │ \x1b[32m'FOO'\x1b[0m │\n└───┴───────┘\n"
     assert output == expected
 
 

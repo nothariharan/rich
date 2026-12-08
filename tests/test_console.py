@@ -52,9 +52,7 @@ def test_soft_wrap() -> None:
 
 @pytest.mark.skipif(sys.platform == "win32", reason="does not run on windows")
 def test_16color_terminal() -> None:
-    console = Console(
-        force_terminal=True, _environ={"TERM": "xterm-16color"}, legacy_windows=False
-    )
+    console = Console(force_terminal=True, _environ={"TERM": "xterm-16color"}, legacy_windows=False)
     assert console.color_system == "standard"
 
 
@@ -92,11 +90,7 @@ def test_console_options_update() -> None:
     assert options1.min_width == 15 and options1.max_width == 15
 
     options2 = options.update(min_width=5, max_width=15, justify="right")
-    assert (
-        options2.min_width == 5
-        and options2.max_width == 15
-        and options2.justify == "right"
-    )
+    assert options2.min_width == 5 and options2.max_width == 15 and options2.justify == "right"
 
     options_copy = options.update()
     assert options_copy == options and options_copy is not options
@@ -295,9 +289,7 @@ def test_log_milliseconds() -> None:
     def time_formatter(timestamp: datetime) -> Text:
         return Text("TIME")
 
-    console = Console(
-        file=io.StringIO(), width=40, log_time_format=time_formatter, log_path=False
-    )
+    console = Console(file=io.StringIO(), width=40, log_time_format=time_formatter, log_path=False)
     console.log("foo")
     result = console.file.getvalue()
     assert result == "TIME foo                                \n"
@@ -312,10 +304,7 @@ def test_print_empty() -> None:
 def test_markup_highlight() -> None:
     console = Console(file=io.StringIO(), color_system="truecolor")
     console.print("'[bold]foo[/bold]'")
-    assert (
-        console.file.getvalue()
-        == "\x1b[32m'\x1b[0m\x1b[1;32mfoo\x1b[0m\x1b[32m'\x1b[0m\n"
-    )
+    assert console.file.getvalue() == "\x1b[32m'\x1b[0m\x1b[1;32mfoo\x1b[0m\x1b[32m'\x1b[0m\n"
 
 
 def test_print_style() -> None:
@@ -325,9 +314,7 @@ def test_print_style() -> None:
 
 
 def test_show_cursor() -> None:
-    console = Console(
-        file=io.StringIO(), force_terminal=True, legacy_windows=False, _environ={}
-    )
+    console = Console(file=io.StringIO(), force_terminal=True, legacy_windows=False, _environ={})
     console.show_cursor(False)
     console.print("foo")
     console.show_cursor(True)
@@ -538,9 +525,7 @@ EXPECTED_SVG = '<svg class="rich-terminal" viewBox="0 0 1238 74.4" xmlns="http:/
 
 def test_export_svg() -> None:
     console = Console(record=True, width=100)
-    console.print(
-        "[b red on blue reverse]foo[/] [blink][link=https://example.org]Click[/link]"
-    )
+    console.print("[b red on blue reverse]foo[/] [blink][link=https://example.org]Click[/link]")
     svg = console.export_svg()
     print(repr(svg))
 
@@ -550,9 +535,7 @@ def test_export_svg() -> None:
 def test_export_svg_specified_unique_id() -> None:
     expected_svg = EXPECTED_SVG.replace("terminal-3526644552", "given-id")
     console = Console(record=True, width=100)
-    console.print(
-        "[b red on blue reverse]foo[/] [blink][link=https://example.org]Click[/link]"
-    )
+    console.print("[b red on blue reverse]foo[/] [blink][link=https://example.org]Click[/link]")
     svg = console.export_svg(unique_id="given-id")
     print(repr(svg))
 
@@ -561,13 +544,11 @@ def test_export_svg_specified_unique_id() -> None:
 
 def test_save_svg() -> None:
     console = Console(record=True, width=100)
-    console.print(
-        "[b red on blue reverse]foo[/] [blink][link=https://example.org]Click[/link]"
-    )
+    console.print("[b red on blue reverse]foo[/] [blink][link=https://example.org]Click[/link]")
     with tempfile.TemporaryDirectory() as path:
         export_path = os.path.join(path, "example.svg")
         console.save_svg(export_path)
-        with open(export_path, "rt", encoding="utf-8") as svg_file:
+        with open(export_path, encoding="utf-8") as svg_file:
             assert svg_file.read() == EXPECTED_SVG
 
 
@@ -577,7 +558,7 @@ def test_save_text() -> None:
     with tempfile.TemporaryDirectory() as path:
         export_path = os.path.join(path, "rich.txt")
         console.save_text(export_path)
-        with open(export_path, "rt") as text_file:
+        with open(export_path) as text_file:
             assert text_file.read() == "foo\n"
 
 
@@ -588,7 +569,7 @@ def test_save_html() -> None:
     with tempfile.TemporaryDirectory() as path:
         export_path = os.path.join(path, "example.html")
         console.save_html(export_path)
-        with open(export_path, "rt") as html_file:
+        with open(export_path) as html_file:
             html = html_file.read()
             print(repr(html))
             assert html == expected
@@ -684,9 +665,7 @@ def test_render_group_fit() -> None:
 
 
 def test_get_time() -> None:
-    console = Console(
-        get_time=lambda: 99, get_datetime=lambda: datetime.datetime(1974, 7, 5)
-    )
+    console = Console(get_time=lambda: 99, get_datetime=lambda: datetime.datetime(1974, 7, 5))
     assert console.get_time() == 99
     assert console.get_datetime() == datetime.datetime(1974, 7, 5)
 
@@ -720,12 +699,9 @@ def test_quiet() -> None:
 
 @pytest.mark.skipif(sys.platform == "win32", reason="does not run on windows")
 def test_screen() -> None:
-    console = Console(
-        color_system=None, force_terminal=True, force_interactive=True, _environ={}
-    )
-    with console.capture() as capture:
-        with console.screen():
-            console.print("Don't panic")
+    console = Console(color_system=None, force_terminal=True, force_interactive=True, _environ={})
+    with console.capture() as capture, console.screen():
+        console.print("Don't panic")
     expected = "\x1b[?1049h\x1b[H\x1b[?25lDon't panic\n\x1b[?1049l\x1b[?25h"
     result = capture.get()
     print(repr(result))
@@ -737,11 +713,10 @@ def test_screen_update() -> None:
     console = Console(
         width=20, height=4, color_system="truecolor", force_terminal=True, _environ={}
     )
-    with console.capture() as capture:
-        with console.screen() as screen:
-            screen.update("foo", style="blue")
-            screen.update("bar")
-            screen.update()
+    with console.capture() as capture, console.screen() as screen:
+        screen.update("foo", style="blue")
+        screen.update("bar")
+        screen.update()
     result = capture.get()
     print(repr(result))
     expected = "\x1b[?1049h\x1b[H\x1b[?25l\x1b[34mfoo\x1b[0m\x1b[34m                 \x1b[0m\n\x1b[34m                    \x1b[0m\n\x1b[34m                    \x1b[0m\n\x1b[34m                    \x1b[0m\x1b[34mbar\x1b[0m\x1b[34m                 \x1b[0m\n\x1b[34m                    \x1b[0m\n\x1b[34m                    \x1b[0m\n\x1b[34m                    \x1b[0m\x1b[34mbar\x1b[0m\x1b[34m                 \x1b[0m\n\x1b[34m                    \x1b[0m\n\x1b[34m                    \x1b[0m\n\x1b[34m                    \x1b[0m\x1b[?1049l\x1b[?25h"
@@ -958,9 +933,7 @@ def test_force_color(env_value) -> None:
 
 def test_force_color_jupyter() -> None:
     # FORCE_COLOR above doesn't happen in a Jupyter kernel
-    console = Console(
-        file=io.StringIO(), _environ={"FORCE_COLOR": "1"}, force_jupyter=True
-    )
+    console = Console(file=io.StringIO(), _environ={"FORCE_COLOR": "1"}, force_jupyter=True)
     assert not console.is_terminal
 
 
@@ -1006,12 +979,12 @@ def test_reenable_highlighting() -> None:
 def test_brokenpipeerror() -> None:
     """Test BrokenPipe works as expected."""
     which_py, which_head = (["which", cmd] for cmd in ("python", "head"))
-    rich_cmd = "python -m rich".split()
+    rich_cmd = ["python", "-m", "rich"]
     for cmd in [which_py, which_head, rich_cmd]:
         check = subprocess.run(cmd).returncode
         if check != 0:
             return  # Only test on suitable Unix platforms
-    head_cmd = "head -1".split()
+    head_cmd = ["head", "-1"]
     proc1 = subprocess.Popen(rich_cmd, stdout=subprocess.PIPE)
     proc2 = subprocess.Popen(head_cmd, stdin=proc1.stdout, stdout=subprocess.PIPE)
     proc1.stdout.close()
@@ -1059,9 +1032,7 @@ def test_tty_interactive() -> None:
     assert console.is_interactive
 
     # Force tty compatible, force not interactive
-    console = Console(
-        file=io.BytesIO(), _environ={"TTY_COMPATIBLE": "1", "TTY_INTERACTIVE": "0"}
-    )
+    console = Console(file=io.BytesIO(), _environ={"TTY_COMPATIBLE": "1", "TTY_INTERACTIVE": "0"})
 
     # Bytes file, Unknown value of TTY_INTERACTIVE should still auto-detect
     console = Console(file=io.BytesIO(), _environ={"TTY_INTERACTIVE": "foo"})

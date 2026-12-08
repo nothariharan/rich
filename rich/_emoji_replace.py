@@ -1,5 +1,6 @@
 import re
-from typing import Callable, Match
+from re import Match
+from collections.abc import Callable
 
 _ReStringMatch = Match[str]  # regex match object
 _ReSubCallable = Callable[[_ReStringMatch], str]  # Callable invoked by re.sub
@@ -22,9 +23,7 @@ def _emoji_replace(
     def do_replace(match: Match[str]) -> str:
         emoji_code, emoji_name, variant = match.groups()
         try:
-            return get_emoji(emoji_name.lower()) + get_variant(
-                variant, default_variant_code
-            )
+            return get_emoji(emoji_name.lower()) + get_variant(variant, default_variant_code)
         except KeyError:
             return emoji_code
 

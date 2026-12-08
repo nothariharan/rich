@@ -179,10 +179,7 @@ def test_pretty_dataclass() -> None:
     dc = ExampleDataclass(1000, "Hello, World", 999, ["foo", "bar", "baz"])
     result = pretty_repr(dc, max_width=80)
     print(repr(result))
-    assert (
-        result
-        == "ExampleDataclass(foo=1000, bar='Hello, World', baz=['foo', 'bar', 'baz'])"
-    )
+    assert result == "ExampleDataclass(foo=1000, bar='Hello, World', baz=['foo', 'bar', 'baz'])"
     result = pretty_repr(dc, max_width=16)
     print(repr(result))
     assert (
@@ -223,13 +220,16 @@ def test_pretty_namedtuple() -> None:
     result = pretty_repr(example_namedtuple)
 
     print(result)
-    assert result == """StockKeepingUnit(
+    assert (
+        result
+        == """StockKeepingUnit(
     name='Sparkling British Spring Water',
     description='Carbonated spring water',
     price=0.9,
     category='water',
     reviews=['its amazing!', 'its terrible!']
 )"""
+    )
 
 
 def test_pretty_namedtuple_length_one_no_trailing_comma() -> None:
@@ -455,10 +455,7 @@ def test_max_depth_rich_repr() -> None:
         def __rich_repr__(self):
             yield "bar", self.bar
 
-    assert (
-        pretty_repr(Foo(foo=Bar(bar=Foo(foo=[]))), max_depth=2)
-        == "Foo(foo=Bar(bar=Foo(...)))"
-    )
+    assert pretty_repr(Foo(foo=Bar(bar=Foo(foo=[]))), max_depth=2) == "Foo(foo=Bar(bar=Foo(...)))"
 
 
 def test_max_depth_attrs() -> None:
@@ -470,10 +467,7 @@ def test_max_depth_attrs() -> None:
     class Bar:
         bar = attr.field()
 
-    assert (
-        pretty_repr(Foo(foo=Bar(bar=Foo(foo=[]))), max_depth=2)
-        == "Foo(foo=Bar(bar=Foo(...)))"
-    )
+    assert pretty_repr(Foo(foo=Bar(bar=Foo(foo=[]))), max_depth=2) == "Foo(foo=Bar(bar=Foo(...)))"
 
 
 def test_max_depth_dataclass() -> None:
@@ -485,10 +479,7 @@ def test_max_depth_dataclass() -> None:
     class Bar:
         bar: object
 
-    assert (
-        pretty_repr(Foo(foo=Bar(bar=Foo(foo=[]))), max_depth=2)
-        == "Foo(foo=Bar(bar=Foo(...)))"
-    )
+    assert pretty_repr(Foo(foo=Bar(bar=Foo(foo=[]))), max_depth=2) == "Foo(foo=Bar(bar=Foo(...)))"
 
 
 def test_defaultdict() -> None:

@@ -1,4 +1,5 @@
-from typing import TYPE_CHECKING, Any, Iterable, Sequence
+from typing import TYPE_CHECKING, Any
+from collections.abc import Iterable, Sequence
 
 if TYPE_CHECKING:
     from rich.console import ConsoleRenderable

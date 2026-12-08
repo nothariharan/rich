@@ -1,5 +1,3 @@
-# coding=utf-8
-
 MARKDOWN = """Heading
 =======
 
@@ -81,9 +79,7 @@ def replace_link_ids(render: str) -> str:
 
 
 def render(renderable: RenderableType) -> str:
-    console = Console(
-        width=100, file=io.StringIO(), color_system="truecolor", legacy_windows=False
-    )
+    console = Console(width=100, file=io.StringIO(), color_system="truecolor", legacy_windows=False)
     console.print(renderable)
     output = replace_link_ids(console.file.getvalue())
     return output

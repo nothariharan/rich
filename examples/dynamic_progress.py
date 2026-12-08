@@ -57,16 +57,12 @@ step_progress = Progress(
 )
 # progress bar for current app (progress in steps)
 app_steps_progress = Progress(
-    TextColumn(
-        "[bold blue]Progress for app {task.fields[name]}: {task.percentage:.0f}%"
-    ),
+    TextColumn("[bold blue]Progress for app {task.fields[name]}: {task.percentage:.0f}%"),
     BarColumn(),
     TextColumn("({task.completed} of {task.total} steps done)"),
 )
 # overall progress bar
-overall_progress = Progress(
-    TimeElapsedColumn(), BarColumn(), TextColumn("{task.description}")
-)
+overall_progress = Progress(TimeElapsedColumn(), BarColumn(), TextColumn("{task.description}"))
 # group of progress bars;
 # some are always visible, others will disappear when progress is complete
 progress_group = Group(
@@ -96,9 +92,7 @@ with Live(progress_group):
 
         # add progress bar for steps of this app, and run the steps
         current_task_id = current_app_progress.add_task("Installing app %s" % name)
-        app_steps_task_id = app_steps_progress.add_task(
-            "", total=len(step_times), name=name
-        )
+        app_steps_task_id = app_steps_progress.add_task("", total=len(step_times), name=name)
         run_steps(name, step_times, app_steps_task_id)
 
         # stop and hide steps progress bar for this specific app

@@ -63,11 +63,7 @@ def test_set_cell_size():
 def test_set_cell_size_infinite():
     for size in range(38):
         assert (
-            cells.cell_len(
-                cells.set_cell_size(
-                    "เป็นเกมที่ต้องมีความอดทนมากที่สุดตั้งเเต่เคยเล่นมา", size
-                )
-            )
+            cells.cell_len(cells.set_cell_size("เป็นเกมที่ต้องมีความอดทนมากที่สุดตั้งเเต่เคยเล่นมา", size))
             == size
         )
 
@@ -221,9 +217,7 @@ def test_is_single_cell_widths() -> None:
         ),  # VS16 after ZWJ (zero-width, doesn't set last_measured_character) should have zero width
     ],
 )
-def test_split_graphemes(
-    text: str, expected_spans: list[CellSpan], expected_cell_length: int
-):
+def test_split_graphemes(text: str, expected_spans: list[CellSpan], expected_cell_length: int):
     spans, cell_length = split_graphemes(text)
     print(spans)
     assert cell_len(text) == expected_cell_length

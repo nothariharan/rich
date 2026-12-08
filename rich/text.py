@@ -2,7 +2,9 @@ import re
 from functools import partial, reduce
 from math import gcd
 from operator import itemgetter
-from typing import TYPE_CHECKING, Any, Callable, Iterable, NamedTuple, Pattern, Union
+from typing import TYPE_CHECKING, Any, NamedTuple, Union
+from re import Pattern
+from collections.abc import Callable, Iterable
 
 from ._loop import loop_last
 from ._pick import pick_bool
@@ -99,8 +101,7 @@ class Span(NamedTuple):
         if cells:
             start, end, style = self
             return Span(start, end + cells, style)
-        else:
-            return self
+        return self
 
 
 class Text(JupyterMixin):
@@ -144,8 +145,8 @@ class Text(JupyterMixin):
         sanitized_text = strip_control_codes(text)
         self._text = [sanitized_text]
         self.style = style
-        self.justify: "JustifyMethod | None" = justify
-        self.overflow: "OverflowMethod | None" = overflow
+        self.justify: JustifyMethod | None = justify
+        self.overflow: OverflowMethod | None = overflow
         self.no_wrap = no_wrap
         self.end = end
         self.tab_size = tab_size
@@ -179,7 +180,7 @@ class Text(JupyterMixin):
     def __contains__(self, other: object) -> bool:
         if isinstance(other, str):
             return other in self.plain
-        elif isinstance(other, Text):
+        if isinstance(other, Text):
             return other.plain in self.plain
         return False
 
@@ -189,9 +190,7 @@ class Text(JupyterMixin):
             text = Text(
                 self.plain[offset],
                 spans=[
-                    _Span(0, 1, style)
-                    for start, end, style in self._spans
-                    if end > offset >= start
+                    _Span(0, 1, style) for start, end, style in self._spans if end > offset >= start
                 ],
                 end="",
             )
@@ -199,15 +198,13 @@ class Text(JupyterMixin):
 
         if isinstance(slice, int):
             return get_text_at(slice)
-        else:
-            start, stop, step = slice.indices(len(self.plain))
-            if step == 1:
-                lines = self.divide([start, stop])
-                return lines[1]
-            else:
-                # This would be a bit of work to implement efficiently
-                # For now, its not required
-                raise TypeError("slices with step!=1 are not supported")
+        start, stop, step = slice.indices(len(self.plain))
+        if step == 1:
+            lines = self.divide([start, stop])
+            return lines[1]
+        # This would be a bit of work to implement efficiently
+        # For now, its not required
+        raise TypeError("slices with step!=1 are not supported")
 
     @property
     def cell_len(self) -> int:
@@ -494,9 +491,7 @@ class Text(JupyterMixin):
                 return
             self._spans.insert(0, Span(start, min(length, end), style))
 
-    def apply_meta(
-        self, meta: dict[str, Any], start: int = 0, end: int | None = None
-    ) -> None:
+    def apply_meta(self, meta: dict[str, Any], start: int = 0, end: int | None = None) -> None:
         """Apply metadata to the text, or a portion of the text.
 
         Args:
@@ -570,8 +565,7 @@ class Text(JupyterMixin):
         if spans:
             end_offset = len(self)
             self._spans[:] = [
-                span.extend(spaces) if span.end >= end_offset else span
-                for span in spans
+                span.extend(spaces) if span.end >= end_offset else span for span in spans
             ]
             self._text.append(new_spaces)
             self._length += spaces
@@ -674,9 +668,7 @@ class Text(JupyterMixin):
             else:
                 self.right_crop(length - new_length)
 
-    def __rich_console__(
-        self, console: "Console", options: "ConsoleOptions"
-    ) -> Iterable[Segment]:
+    def __rich_console__(self, console: "Console", options: "ConsoleOptions") -> Iterable[Segment]:
         tab_size: int = console.tab_size if self.tab_size is None else self.tab_size
         justify = self.justify or options.justify or DEFAULT_JUSTIFY
         overflow = self.overflow or options.overflow or DEFAULT_OVERFLOW
@@ -692,16 +684,12 @@ class Text(JupyterMixin):
         all_lines = Text("\n").join(lines)
         yield from all_lines.render(console, end=self.end)
 
-    def __rich_measure__(
-        self, console: "Console", options: "ConsoleOptions"
-    ) -> Measurement:
+    def __rich_measure__(self, console: "Console", options: "ConsoleOptions") -> Measurement:
         text = self.plain
         lines = text.splitlines()
         max_text_width = max(cell_len(line) for line in lines) if lines else 0
         words = text.split()
-        min_text_width = (
-            max(cell_len(word) for word in words) if words else max_text_width
-        )
+        min_text_width = max(cell_len(word) for word in words) if words else max_text_width
         return Measurement(min_text_width, max_text_width)
 
     def render(self, console: "Console", end: str = "") -> Iterable["Segment"]:
@@ -795,8 +783,7 @@ class Text(JupyterMixin):
             if text.style:
                 append_span(_Span(offset, offset + len(text), text.style))
             extend_spans(
-                _Span(offset + start, offset + end, style)
-                for start, end, style in text._spans
+                _Span(offset + start, offset + end, style) for start, end, style in text._spans
             )
             offset += len(text)
         new_text._length = offset
@@ -898,8 +885,7 @@ class Text(JupyterMixin):
             self.plain = f"{pad_characters}{self.plain}{pad_characters}"
             _Span = Span
             self._spans[:] = [
-                _Span(start + count, end + count, style)
-                for start, end, style in self._spans
+                _Span(start + count, end + count, style) for start, end, style in self._spans
             ]
 
     def pad_left(self, count: int, character: str = " ") -> None:
@@ -914,8 +900,7 @@ class Text(JupyterMixin):
             self.plain = f"{character * count}{self.plain}"
             _Span = Span
             self._spans[:] = [
-                _Span(start + count, end + count, style)
-                for start, end, style in self._spans
+                _Span(start + count, end + count, style) for start, end, style in self._spans
             ]
 
     def pad_right(self, count: int, character: str = " ") -> None:
@@ -975,14 +960,10 @@ class Text(JupyterMixin):
             elif isinstance(text, Text):
                 _Span = Span
                 if style is not None:
-                    raise ValueError(
-                        "style must not be set when appending Text instance"
-                    )
+                    raise ValueError("style must not be set when appending Text instance")
                 text_length = self._length
                 if text.style:
-                    self._spans.append(
-                        _Span(text_length, text_length + len(text), text.style)
-                    )
+                    self._spans.append(_Span(text_length, text_length + len(text), text.style))
                 self._text.append(text.plain)
                 self._spans.extend(
                     _Span(start + text_length, end + text_length, style)
@@ -1067,9 +1048,7 @@ class Text(JupyterMixin):
             return Lines([self.copy()])
 
         if include_separator:
-            lines = self.divide(
-                match.end() for match in re.finditer(re.escape(separator), text)
-            )
+            lines = self.divide(match.end() for match in re.finditer(re.escape(separator), text))
         else:
 
             def flatten_spans() -> Iterable[int]:
@@ -1078,9 +1057,7 @@ class Text(JupyterMixin):
                     yield start
                     yield end
 
-            lines = Lines(
-                line for line in self.divide(flatten_spans()) if line.plain != separator
-            )
+            lines = Lines(line for line in self.divide(flatten_spans()) if line.plain != separator)
 
         if not allow_blank and text.endswith(separator):
             lines.pop()
@@ -1225,9 +1202,7 @@ class Text(JupyterMixin):
                 for line in new_lines:
                     line.rstrip_end(width)
             if wrap_justify:
-                new_lines.justify(
-                    console, width, justify=wrap_justify, overflow=wrap_overflow
-                )
+                new_lines.justify(console, width, justify=wrap_justify, overflow=wrap_overflow)
             for line in new_lines:
                 line.truncate(width, overflow=wrap_overflow)
             lines.extend(new_lines)
@@ -1262,9 +1237,7 @@ class Text(JupyterMixin):
         }
 
         try:
-            indentation = (
-                reduce(gcd, [indent for indent in _indentations if not indent % 2]) or 1
-            )
+            indentation = reduce(gcd, [indent for indent in _indentations if not indent % 2]) or 1
         except TypeError:
             indentation = 1
 

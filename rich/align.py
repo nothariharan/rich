@@ -1,5 +1,6 @@
 from itertools import chain
-from typing import TYPE_CHECKING, Iterable, Literal
+from typing import TYPE_CHECKING, Literal
+from collections.abc import Iterable
 
 from .constrain import Constrain
 from .jupyter import JupyterMixin
@@ -140,15 +141,11 @@ class Align(JupyterMixin):
             height=height,
         )
 
-    def __rich_console__(
-        self, console: "Console", options: "ConsoleOptions"
-    ) -> "RenderResult":
+    def __rich_console__(self, console: "Console", options: "ConsoleOptions") -> "RenderResult":
         align = self.align
         width = console.measure(self.renderable, options=options).maximum
         rendered = console.render(
-            Constrain(
-                self.renderable, width if self.width is None else min(width, self.width)
-            ),
+            Constrain(self.renderable, width if self.width is None else min(width, self.width)),
             options.update(height=None),
         )
         lines = list(Segment.split_lines(rendered))
@@ -178,9 +175,7 @@ class Align(JupyterMixin):
                 # Pad left and right
                 left = excess_space // 2
                 pad = Segment(" " * left, style)
-                pad_right = (
-                    Segment(" " * (excess_space - left), style) if self.pad else None
-                )
+                pad_right = Segment(" " * (excess_space - left), style) if self.pad else None
                 for line in lines:
                     if left:
                         yield pad
@@ -232,9 +227,7 @@ class Align(JupyterMixin):
             iter_segments = Segment.apply_style(iter_segments, style)
         yield from iter_segments
 
-    def __rich_measure__(
-        self, console: "Console", options: "ConsoleOptions"
-    ) -> Measurement:
+    def __rich_measure__(self, console: "Console", options: "ConsoleOptions") -> Measurement:
         measurement = Measurement.get(console, options, self.renderable)
         return measurement
 
@@ -262,13 +255,9 @@ class VerticalCenter(JupyterMixin):
     def __repr__(self) -> str:
         return f"VerticalCenter({self.renderable!r})"
 
-    def __rich_console__(
-        self, console: "Console", options: "ConsoleOptions"
-    ) -> "RenderResult":
+    def __rich_console__(self, console: "Console", options: "ConsoleOptions") -> "RenderResult":
         style = console.get_style(self.style) if self.style is not None else None
-        lines = console.render_lines(
-            self.renderable, options.update(height=None), pad=False
-        )
+        lines = console.render_lines(self.renderable, options.update(height=None), pad=False)
         width, _height = Segment.get_shape(lines)
         new_line = Segment.line()
         height = options.height or options.size.height
@@ -289,9 +278,7 @@ class VerticalCenter(JupyterMixin):
         if bottom_space > 0:
             yield from blank_lines(bottom_space)
 
-    def __rich_measure__(
-        self, console: "Console", options: "ConsoleOptions"
-    ) -> Measurement:
+    def __rich_measure__(self, console: "Console", options: "ConsoleOptions") -> Measurement:
         measurement = Measurement.get(console, options, self.renderable)
         return measurement
 
@@ -315,6 +302,4 @@ if __name__ == "__main__":  # pragma: no cover
         title="Align",
     )
 
-    console.print(
-        Align.center(panel, vertical="middle", style="on red", height=console.height)
-    )
+    console.print(Align.center(panel, vertical="middle", style="on red", height=console.height))

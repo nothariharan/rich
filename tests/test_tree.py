@@ -67,9 +67,7 @@ def test_render_tree_non_win32():
     baz_tree.add("2")
     tree.add("egg")
 
-    console = Console(
-        width=20, force_terminal=True, color_system="standard", _environ={}
-    )
+    console = Console(width=20, force_terminal=True, color_system="standard", _environ={})
     console.begin_capture()
     console.print(tree)
     result = console.end_capture()
@@ -87,9 +85,7 @@ def test_render_tree_win32():
     baz_tree.add("2")
     tree.add("egg")
 
-    console = Console(
-        width=20, force_terminal=True, color_system="standard", legacy_windows=True
-    )
+    console = Console(width=20, force_terminal=True, color_system="standard", legacy_windows=True)
     console.begin_capture()
     console.print(tree)
     result = console.end_capture()
@@ -107,9 +103,7 @@ def test_render_tree_hide_root_non_win32():
     baz_tree.add("2")
     tree.add("egg")
 
-    console = Console(
-        width=20, force_terminal=True, color_system="standard", _environ={}
-    )
+    console = Console(width=20, force_terminal=True, color_system="standard", _environ={})
     console.begin_capture()
     console.print(tree)
     result = console.end_capture()

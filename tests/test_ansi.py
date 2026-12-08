@@ -7,9 +7,7 @@ from rich.text import Span, Text
 
 
 def test_decode():
-    console = Console(
-        force_terminal=True, legacy_windows=False, color_system="truecolor"
-    )
+    console = Console(force_terminal=True, legacy_windows=False, color_system="truecolor")
     console.begin_capture()
     console.print("Hello")
     console.print("[b]foo[/b]")
@@ -39,9 +37,7 @@ def test_decode_example():
 
     text = Text.from_ansi(ansi_text)
 
-    console = Console(
-        force_terminal=True, legacy_windows=False, color_system="truecolor"
-    )
+    console = Console(force_terminal=True, legacy_windows=False, color_system="truecolor")
     with console.capture() as capture:
         console.print(text)
     result = capture.get()

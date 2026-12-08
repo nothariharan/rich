@@ -66,9 +66,7 @@ def test_render_size() -> None:
     expected = [
         [
             Segment("╭─", Style()),
-            Segment(
-                "────────────────────────────────── Hello ───────────────────────────────────"
-            ),
+            Segment("────────────────────────────────── Hello ───────────────────────────────────"),
             Segment("─╮", Style()),
         ],
         [
@@ -180,4 +178,4 @@ if __name__ == "__main__":
         expected.append(result)
     print("--")
     print()
-    print(f"expected={repr(expected)}")
+    print(f"expected={expected!r}")

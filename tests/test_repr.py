@@ -15,7 +15,10 @@ class Foo:
 
     def __rich_repr__(self):
         yield self.foo
-        yield None, self.foo,
+        yield (
+            None,
+            self.foo,
+        )
         yield "bar", self.bar, None
         yield "egg", self.egg
 
@@ -48,7 +51,10 @@ class AngularEgg:
 class Bar(Foo):
     def __rich_repr__(self):
         yield (self.foo,)
-        yield None, self.foo,
+        yield (
+            None,
+            self.foo,
+        )
         yield "bar", self.bar, None
         yield "egg", self.egg
 
@@ -77,9 +83,7 @@ class NotStupid:
 
 @rich.repr.auto
 class Bird:
-    def __init__(
-        self, name, eats, fly=True, another=StupidClass(2), extinct=NotStupid()
-    ):
+    def __init__(self, name, eats, fly=True, another=StupidClass(2), extinct=NotStupid()):
         self.name = name
         self.eats = eats
         self.fly = fly
@@ -119,7 +123,7 @@ def test_rich_repr_auto() -> None:
     not_stupid = NotStupid()
     assert (
         repr(Bird("penguin", ["fish"], another=stupid_class, extinct=not_stupid))
-        == f"Bird('penguin', ['fish'], another={repr(stupid_class)}, extinct={repr(not_stupid)})"
+        == f"Bird('penguin', ['fish'], another={stupid_class!r}, extinct={not_stupid!r})"
     )
 
 

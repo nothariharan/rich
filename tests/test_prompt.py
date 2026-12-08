@@ -79,7 +79,9 @@ def test_prompt_confirm_no():
         stream=io.StringIO(INPUT),
     )
     assert answer is False
-    expected = "continue [y/n]: Please enter Y or N\ncontinue [y/n]: Please enter Y or N\ncontinue [y/n]: "
+    expected = (
+        "continue [y/n]: Please enter Y or N\ncontinue [y/n]: Please enter Y or N\ncontinue [y/n]: "
+    )
     output = console.file.getvalue()
     print(repr(output))
     assert output == expected
@@ -94,7 +96,9 @@ def test_prompt_confirm_yes():
         stream=io.StringIO(INPUT),
     )
     assert answer is True
-    expected = "continue [y/n]: Please enter Y or N\ncontinue [y/n]: Please enter Y or N\ncontinue [y/n]: "
+    expected = (
+        "continue [y/n]: Please enter Y or N\ncontinue [y/n]: Please enter Y or N\ncontinue [y/n]: "
+    )
     output = console.file.getvalue()
     print(repr(output))
     assert output == expected
@@ -103,9 +107,7 @@ def test_prompt_confirm_yes():
 def test_prompt_confirm_default():
     INPUT = "foo\nNO\ny"
     console = Console(file=io.StringIO())
-    answer = Confirm.ask(
-        "continue", console=console, stream=io.StringIO(INPUT), default=True
-    )
+    answer = Confirm.ask("continue", console=console, stream=io.StringIO(INPUT), default=True)
     assert answer is True
     expected = "continue [y/n] (y): Please enter Y or N\ncontinue [y/n] (y): Please enter Y or N\ncontinue [y/n] (y): "
     output = console.file.getvalue()
@@ -116,9 +118,7 @@ def test_prompt_confirm_default():
 def test_prompt_confirm_markup():
     INPUT = "foo\nNO\ny"
     console = Console(file=io.StringIO(), markup=False)
-    answer = Confirm.ask(
-        "continue", console=console, stream=io.StringIO(INPUT), default=True
-    )
+    answer = Confirm.ask("continue", console=console, stream=io.StringIO(INPUT), default=True)
     assert answer is True
     expected = "continue [y/n] (y): Please enter Y or N\ncontinue [y/n] (y): Please enter Y or N\ncontinue [y/n] (y): "
     output = console.file.getvalue()

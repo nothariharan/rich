@@ -59,9 +59,7 @@ def test_escape_backslash_end():
 def test_render_escape():
     console = Console(width=80, color_system=None)
     console.begin_capture()
-    console.print(
-        escape(r"[red]"), escape(r"\[red]"), escape(r"\\[red]"), escape(r"\\\[red]")
-    )
+    console.print(escape(r"[red]"), escape(r"\[red]"), escape(r"\\[red]"), escape(r"\\\[red]"))
     result = console.end_capture()
     expected = r"[red] \[red] \\[red] \\\[red]" + "\n"
     assert result == expected
@@ -207,13 +205,9 @@ def test_render_meta():
     assert text.get_style_at_offset(console, 3).meta == {"@click": ("close", ())}
 
     text = render("foo[@click=close('dialog')]bar[/]baz")
-    assert text.get_style_at_offset(console, 3).meta == {
-        "@click": ("close", ("dialog",))
-    }
+    assert text.get_style_at_offset(console, 3).meta == {"@click": ("close", ("dialog",))}
     text = render("foo[@click=close('dialog', 3)]bar[/]baz")
-    assert text.get_style_at_offset(console, 3).meta == {
-        "@click": ("close", ("dialog", 3))
-    }
+    assert text.get_style_at_offset(console, 3).meta == {"@click": ("close", ("dialog", 3))}
 
     text = render("foo[@click=(1, 2, 3)]bar[/]baz")
     assert text.get_style_at_offset(console, 3).meta == {"@click": (1, 2, 3)}

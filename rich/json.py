@@ -1,6 +1,7 @@
 from json import dumps, loads
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
+from collections.abc import Callable
 
 from .highlighter import JSONHighlighter, NullHighlighter
 from .text import Text
@@ -81,7 +82,7 @@ class JSON:
         Returns:
             JSON: New JSON object from the given data.
         """
-        json_instance: "JSON" = cls.__new__(cls)
+        json_instance: JSON = cls.__new__(cls)
         json = dumps(
             data,
             indent=indent,

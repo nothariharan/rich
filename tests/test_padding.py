@@ -53,8 +53,6 @@ def test_rich_console():
         Segment(" " * (20 - len(renderable)), style=style),
         Segment("\n", style=None),
     ]
-    padding_generator = Padding(renderable, style=style).__rich_console__(
-        Console(), options
-    )
+    padding_generator = Padding(renderable, style=style).__rich_console__(Console(), options)
     for output, expected in zip(padding_generator, expected_outputs):
         assert output == expected

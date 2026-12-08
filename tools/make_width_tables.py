@@ -16,7 +16,7 @@ init = f"""\
 VERSIONS = {UNICODE_VERSIONS!r}
 """
 
-with open(path, "wt") as init_file:
+with open(path, "w") as init_file:
     init_file.write(init)
 
 subprocess.run(f"black {path}", shell=True)
@@ -47,7 +47,7 @@ cell_table = CellTable({cell_table.unicode_version!r}, {cell_table.widths!r}, fr
 """
     version_path = version.replace(".", "-")
     path = Path(f"../rich/_unicode_data/unicode{version_path}.py").resolve().absolute()
-    with open(path, "wt") as file_out:
+    with open(path, "w") as file_out:
         file_out.write(table_file)
 
     subprocess.run(f"black {path}", shell=True)

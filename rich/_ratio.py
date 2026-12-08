@@ -1,6 +1,7 @@
 from fractions import Fraction
 from math import ceil
-from typing import Protocol, Sequence, cast
+from typing import Protocol, cast
+from collections.abc import Sequence
 
 
 class Edge(Protocol):
@@ -36,9 +37,7 @@ def ratio_resolve(total: int, edges: Sequence[Edge]) -> list[int]:
     while None in sizes:
         # Get flexible edges and index to map these back on to sizes list
         flexible_edges = [
-            (index, edge)
-            for index, (size, edge) in enumerate(zip(sizes, edges))
-            if size is None
+            (index, edge) for index, (size, edge) in enumerate(zip(sizes, edges)) if size is None
         ]
         # Remaining space in total
         remaining = total - sum(size or 0 for size in sizes)
@@ -49,9 +48,7 @@ def ratio_resolve(total: int, edges: Sequence[Edge]) -> list[int]:
                 for size, edge in zip(sizes, edges)
             ]
         # Calculate number of characters in a ratio portion
-        portion = _Fraction(
-            remaining, sum((edge.ratio or 1) for _, edge in flexible_edges)
-        )
+        portion = _Fraction(remaining, sum((edge.ratio or 1) for _, edge in flexible_edges))
 
         # If any edges will be less than their minimum, replace size with the minimum
         for index, edge in flexible_edges:
@@ -104,9 +101,7 @@ def ratio_reduce(
     return result
 
 
-def ratio_distribute(
-    total: int, ratios: list[int], minimums: list[int] | None = None
-) -> list[int]:
+def ratio_distribute(total: int, ratios: list[int], minimums: list[int] | None = None) -> list[int]:
     """Distribute an integer total in to parts based on ratios.
 
     Args:

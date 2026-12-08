@@ -4,16 +4,15 @@ from itertools import count
 from operator import attrgetter
 from pickle import dumps, loads
 from random import getrandbits
-from typing import Any, Iterable, Union, cast
+from typing import Any, Union, cast
+from collections.abc import Iterable
 
 from . import errors
 from .color import Color, ColorParseError, ColorSystem, blend_rgb
 from .repr import Result, rich_repr
 from .terminal_theme import DEFAULT_TERMINAL_THEME, TerminalTheme
 
-_hash_getter = attrgetter(
-    "_color", "_bgcolor", "_attributes", "_set_attributes", "_link", "_meta"
-)
+_hash_getter = attrgetter("_color", "_bgcolor", "_attributes", "_set_attributes", "_link", "_meta")
 
 # Style instances and style definitions are often interchangeable
 StyleType = Union[str, "Style"]
@@ -198,9 +197,7 @@ class Style:
 
         self._link = link
         self._meta = None if meta is None else dumps(meta)
-        self._link_id = (
-            f"{next(_id_generator)}{hash(self._meta)}" if (link or meta) else ""
-        )
+        self._link_id = f"{next(_id_generator)}{hash(self._meta)}" if (link or meta) else ""
         self._hash: int | None = None
         self._null = not (self._set_attributes or color or bgcolor or link or meta)
 
@@ -210,9 +207,7 @@ class Style:
         return NULL_STYLE
 
     @classmethod
-    def from_color(
-        cls, color: Color | None = None, bgcolor: Color | None = None
-    ) -> "Style":
+    def from_color(cls, color: Color | None = None, bgcolor: Color | None = None) -> "Style":
         """Create a new style with colors and no attributes.
 
         Returns:
@@ -376,11 +371,7 @@ class Style:
             if self._color is not None:
                 sgr.extend(self._color.downgrade(color_system).get_ansi_codes())
             if self._bgcolor is not None:
-                sgr.extend(
-                    self._bgcolor.downgrade(color_system).get_ansi_codes(
-                        foreground=False
-                    )
-                )
+                sgr.extend(self._bgcolor.downgrade(color_system).get_ansi_codes(foreground=False))
             self._ansi = ";".join(sgr)
         return self._ansi
 
@@ -412,10 +403,22 @@ class Style:
     def __rich_repr__(self) -> Result:
         yield "color", self.color, None
         yield "bgcolor", self.bgcolor, None
-        yield "bold", self.bold, None,
-        yield "dim", self.dim, None,
+        yield (
+            "bold",
+            self.bold,
+            None,
+        )
+        yield (
+            "dim",
+            self.dim,
+            None,
+        )
         yield "italic", self.italic, None
-        yield "underline", self.underline, None,
+        yield (
+            "underline",
+            self.underline,
+            None,
+        )
         yield "blink", self.blink, None
         yield "blink2", self.blink2, None
         yield "reverse", self.reverse, None
@@ -575,9 +578,7 @@ class Style:
             foreground_color = (
                 theme.foreground_color if color is None else color.get_truecolor(theme)
             )
-            color = Color.from_triplet(
-                blend_rgb(foreground_color, theme.background_color, 0.5)
-            )
+            color = Color.from_triplet(blend_rgb(foreground_color, theme.background_color, 0.5))
         if color is not None:
             theme_color = color.get_truecolor(theme)
             append(f"color: {theme_color.hex}")
@@ -712,9 +713,7 @@ class Style:
         attrs = self._ansi or self._make_ansi_codes(color_system)
         rendered = f"\x1b[{attrs}m{text}\x1b[0m" if attrs else text
         if self._link and not legacy_windows:
-            rendered = (
-                f"\x1b]8;id={self._link_id};{self._link}\x1b\\{rendered}\x1b]8;;\x1b\\"
-            )
+            rendered = f"\x1b]8;id={self._link_id};{self._link}\x1b\\{rendered}\x1b]8;;\x1b\\"
         return rendered
 
     def test(self, text: str | None = None) -> None:
