@@ -1,7 +1,9 @@
 import re
 from ast import literal_eval
 from operator import attrgetter
-from typing import Callable, Iterable, Match, NamedTuple
+from typing import NamedTuple
+from re import Match
+from collections.abc import Callable, Iterable
 
 from ._emoji_replace import _emoji_replace
 from .emoji import EmojiVariant

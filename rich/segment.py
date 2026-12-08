@@ -2,7 +2,8 @@ from enum import IntEnum
 from functools import lru_cache
 from itertools import filterfalse
 from operator import attrgetter
-from typing import TYPE_CHECKING, Iterable, NamedTuple, Sequence
+from typing import TYPE_CHECKING, NamedTuple
+from collections.abc import Iterable, Sequence
 
 from .cells import (
     _is_single_cell_widths,
@@ -227,8 +228,7 @@ class Segment(NamedTuple):
         """
         if is_control:
             return filter(attrgetter("control"), segments)
-        else:
-            return filterfalse(attrgetter("control"), segments)
+        return filterfalse(attrgetter("control"), segments)
 
     @classmethod
     def split_lines(cls, segments: Iterable["Segment"]) -> Iterable[list["Segment"]]:
@@ -625,7 +625,7 @@ class Segment(NamedTuple):
         Yields:
             [Iterable[list[Segment]]]: An iterable of Segments in List.
         """
-        split_segments: list["Segment"] = []
+        split_segments: list[Segment] = []
         add_segment = split_segments.append
 
         iter_cuts = iter(cuts)

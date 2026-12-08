@@ -1,5 +1,6 @@
 from itertools import zip_longest
-from typing import TYPE_CHECKING, Iterable, Iterator, TypeVar, overload
+from typing import TYPE_CHECKING, TypeVar, overload
+from collections.abc import Iterable, Iterator
 
 if TYPE_CHECKING:
     from .console import (
@@ -22,7 +23,7 @@ class Renderables:
     """A list subclass which renders its contents to the console."""
 
     def __init__(self, renderables: Iterable["RenderableType"] | None = None) -> None:
-        self._renderables: list["RenderableType"] = (
+        self._renderables: list[RenderableType] = (
             list(renderables) if renderables is not None else []
         )
 
@@ -56,7 +57,7 @@ class Lines:
     """A list subclass which can render to the console."""
 
     def __init__(self, lines: Iterable["Text"] = ()) -> None:
-        self._lines: list["Text"] = list(lines)
+        self._lines: list[Text] = list(lines)
 
     def __repr__(self) -> str:
         return f"Lines({self._lines!r})"

@@ -6,7 +6,8 @@ from dataclasses import dataclass, field
 from itertools import islice
 from traceback import walk_tb
 from types import ModuleType, TracebackType
-from typing import Any, Callable, Iterable, Sequence
+from typing import Any
+from collections.abc import Callable, Iterable, Sequence
 
 from pygments.lexers import guess_lexer_for_filename
 from pygments.token import Comment, Keyword, Name, Number, Operator, String
@@ -327,9 +328,9 @@ class Traceback:
         self.suppress: Sequence[str] = []
         for suppress_entity in suppress:
             if not isinstance(suppress_entity, str):
-                assert (
-                    suppress_entity.__file__ is not None
-                ), f"{suppress_entity!r} must be a module with '__file__' attribute"
+                assert suppress_entity.__file__ is not None, (
+                    f"{suppress_entity!r} must be a module with '__file__' attribute"
+                )
                 path = os.path.dirname(suppress_entity.__file__)
             else:
                 path = suppress_entity

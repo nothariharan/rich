@@ -1,4 +1,5 @@
-from typing import IO, Mapping
+from typing import IO
+from collections.abc import Mapping
 
 from .default_styles import DEFAULT_STYLES
 from .style import Style, StyleType

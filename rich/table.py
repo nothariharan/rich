@@ -1,5 +1,6 @@
 from dataclasses import dataclass, field, replace
-from typing import TYPE_CHECKING, Iterable, NamedTuple, Sequence
+from typing import TYPE_CHECKING, NamedTuple
+from collections.abc import Iterable, Sequence
 
 from . import box, errors
 from ._loop import loop_first_last, loop_last
@@ -227,8 +228,8 @@ class Table(JupyterMixin):
         self.border_style = border_style
         self.title_style = title_style
         self.caption_style = caption_style
-        self.title_justify: "JustifyMethod" = title_justify
-        self.caption_justify: "JustifyMethod" = caption_justify
+        self.title_justify: JustifyMethod = title_justify
+        self.caption_justify: JustifyMethod = caption_justify
         self.highlight = highlight
         self.row_styles: Sequence[StyleType] = list(row_styles or [])
         append_column = self.columns.append
@@ -430,7 +431,7 @@ class Table(JupyterMixin):
         def add_cell(column: Column, renderable: "RenderableType") -> None:
             column._cells.append(renderable)
 
-        cell_renderables: "list[RenderableType | None]" = list(renderables)
+        cell_renderables: list[RenderableType | None] = list(renderables)
 
         columns = self.columns
         if len(cell_renderables) < len(columns):
@@ -654,7 +655,7 @@ class Table(JupyterMixin):
             _padding_cache[(first_row, last_row)] = _padding
             return _padding
 
-        raw_cells: list[tuple[StyleType, "RenderableType"]] = []
+        raw_cells: list[tuple[StyleType, RenderableType]] = []
         _append = raw_cells.append
         get_style = console.get_style
         if self.show_header:
@@ -848,7 +849,7 @@ class Table(JupyterMixin):
 
                 if vertical == "top":
                     return _Segment.align_top(cell, width, row_height, style)
-                elif vertical == "middle":
+                if vertical == "middle":
                     return _Segment.align_middle(cell, width, row_height, style)
                 return _Segment.align_bottom(cell, width, row_height, style)
 

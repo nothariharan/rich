@@ -1,6 +1,7 @@
 from functools import lru_cache
 from math import sqrt
-from typing import TYPE_CHECKING, Sequence
+from typing import TYPE_CHECKING
+from collections.abc import Sequence
 
 from .color_triplet import ColorTriplet
 
@@ -74,7 +75,7 @@ class Palette:
 
 if __name__ == "__main__":  # pragma: no cover
     import colorsys
-    from typing import Iterable
+    from collections.abc import Iterable
 
     from rich.color import Color
     from rich.console import Console, ConsoleOptions
@@ -86,7 +87,7 @@ if __name__ == "__main__":  # pragma: no cover
             self, console: Console, options: ConsoleOptions
         ) -> Iterable[Segment]:
             height = console.size.height - 3
-            for y in range(0, height):
+            for y in range(height):
                 for x in range(options.max_width):
                     h = x / options.max_width
                     l = y / (height + 1)

@@ -1,5 +1,6 @@
 from types import TracebackType
-from typing import IO, Iterable, Iterator
+from typing import IO
+from collections.abc import Iterable, Iterator
 
 
 class NullFile(IO[str]):

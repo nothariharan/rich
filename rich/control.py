@@ -1,5 +1,6 @@
 import time
-from typing import TYPE_CHECKING, Callable, Final, Iterable
+from typing import TYPE_CHECKING, Final
+from collections.abc import Callable, Iterable
 
 from .segment import ControlCode, ControlType, Segment
 
@@ -13,9 +14,7 @@ STRIP_CONTROL_CODES: Final = [
     12,  # Form feed
     13,  # Carriage return
 ]
-_CONTROL_STRIP_TRANSLATE: Final = {
-    _codepoint: None for _codepoint in STRIP_CONTROL_CODES
-}
+_CONTROL_STRIP_TRANSLATE: Final = dict.fromkeys(STRIP_CONTROL_CODES)
 
 CONTROL_ESCAPE: Final = {
     7: "\\a",
@@ -38,9 +37,9 @@ CONTROL_CODES_FORMAT: dict[int, Callable[..., str]] = {
     ControlType.CURSOR_DOWN: lambda param: f"\x1b[{param}B",
     ControlType.CURSOR_FORWARD: lambda param: f"\x1b[{param}C",
     ControlType.CURSOR_BACKWARD: lambda param: f"\x1b[{param}D",
-    ControlType.CURSOR_MOVE_TO_COLUMN: lambda param: f"\x1b[{param+1}G",
+    ControlType.CURSOR_MOVE_TO_COLUMN: lambda param: f"\x1b[{param + 1}G",
     ControlType.ERASE_IN_LINE: lambda param: f"\x1b[{param}K",
-    ControlType.CURSOR_MOVE_TO: lambda x, y: f"\x1b[{y+1};{x+1}H",
+    ControlType.CURSOR_MOVE_TO: lambda x, y: f"\x1b[{y + 1};{x + 1}H",
     ControlType.SET_WINDOW_TITLE: lambda title: f"\x1b]0;{title}\x07",
 }
 
@@ -156,8 +155,7 @@ class Control:
         """Enable or disable alt screen."""
         if enable:
             return cls(ControlType.ENABLE_ALT_SCREEN, ControlType.HOME)
-        else:
-            return cls(ControlType.DISABLE_ALT_SCREEN)
+        return cls(ControlType.DISABLE_ALT_SCREEN)
 
     @classmethod
     def title(cls, title: str) -> "Control":
