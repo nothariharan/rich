@@ -6,7 +6,8 @@ import sys
 import textwrap
 from abc import ABC, abstractmethod
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Iterable, NamedTuple, Sequence
+from typing import TYPE_CHECKING, Any, NamedTuple
+from collections.abc import Iterable, Sequence
 
 from pygments.lexer import Lexer
 from pygments.lexers import get_lexer_by_name, guess_lexer_for_filename
@@ -321,7 +322,7 @@ class Syntax(JupyterMixin):
         background_color: str | None = None,
         indent_guides: bool = False,
         padding: PaddingDimensions = 0,
-    ) -> "Syntax":
+    ) -> Syntax:
         """Construct a Syntax object from a file.
 
         Args:
@@ -610,8 +611,8 @@ class Syntax(JupyterMixin):
         return background_style, number_style, highlight_number_style
 
     def __rich_measure__(
-        self, console: "Console", options: "ConsoleOptions"
-    ) -> "Measurement":
+        self, console: Console, options: ConsoleOptions
+    ) -> Measurement:
         _, right, _, left = self.padding
         padding = left + right
         if self.code_width is not None:

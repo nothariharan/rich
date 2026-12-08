@@ -1,7 +1,8 @@
 import re
 import sys
 from contextlib import suppress
-from typing import Iterable, NamedTuple
+from typing import NamedTuple
+from collections.abc import Iterable
 
 from .color import Color
 from .style import Style

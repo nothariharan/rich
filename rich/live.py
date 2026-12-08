@@ -3,7 +3,8 @@ from __future__ import annotations
 import sys
 from threading import Event, RLock, Thread
 from types import TracebackType
-from typing import IO, TYPE_CHECKING, Any, Callable, TextIO, cast
+from typing import IO, TYPE_CHECKING, Any, TextIO, cast
+from collections.abc import Callable
 
 from . import get_console
 from .console import Console, ConsoleRenderable, Group, RenderableType, RenderHook
@@ -22,7 +23,7 @@ if TYPE_CHECKING:
 class _RefreshThread(Thread):
     """A thread that calls refresh() at regular intervals."""
 
-    def __init__(self, live: "Live", refresh_per_second: float) -> None:
+    def __init__(self, live: Live, refresh_per_second: float) -> None:
         self.live = live
         self.refresh_per_second = refresh_per_second
         self.done = Event()

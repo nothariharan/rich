@@ -1,4 +1,5 @@
-from typing import TYPE_CHECKING, Iterable, Literal
+from typing import TYPE_CHECKING, Literal
+from collections.abc import Iterable
 
 from ._loop import loop_last
 

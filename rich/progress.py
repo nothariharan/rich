@@ -18,16 +18,15 @@ from typing import (
     TYPE_CHECKING,
     Any,
     BinaryIO,
-    Callable,
     ContextManager,
     Generic,
-    Iterable,
     Literal,
     NamedTuple,
     NewType,
     TextIO,
     TypeVar,
 )
+from collections.abc import Callable, Iterable
 
 if TYPE_CHECKING:
     # Can be replaced with `from typing import Self` in Python 3.11+
@@ -43,6 +42,7 @@ from .spinner import Spinner
 from .style import StyleType
 from .table import Column, Table
 from .text import Text, TextType
+import builtins
 
 TaskID = NewType("TaskID", int)
 
@@ -57,7 +57,7 @@ _I = typing.TypeVar("_I", TextIO, BinaryIO)
 class _TrackThread(Thread):
     """A thread to periodically update progress."""
 
-    def __init__(self, progress: "Progress", task_id: "TaskID", update_period: float):
+    def __init__(self, progress: Progress, task_id: TaskID, update_period: float):
         self.progress = progress
         self.task_id = task_id
         self.update_period = update_period
@@ -80,7 +80,7 @@ class _TrackThread(Thread):
 
         self.progress.update(self.task_id, completed=self.completed, refresh=True)
 
-    def __enter__(self) -> "_TrackThread":
+    def __enter__(self) -> _TrackThread:
         self.start()
         return self
 
@@ -137,7 +137,7 @@ def track(
 
     """
 
-    columns: list["ProgressColumn"] = (
+    columns: list[ProgressColumn] = (
         [TextColumn("[progress.description]{task.description}")] if description else []
     )
     columns.extend(
@@ -178,7 +178,7 @@ class _Reader(RawIOBase, BinaryIO):
     def __init__(
         self,
         handle: BinaryIO,
-        progress: "Progress",
+        progress: Progress,
         task: TaskID,
         close_handle: bool = True,
     ) -> None:
@@ -188,7 +188,7 @@ class _Reader(RawIOBase, BinaryIO):
         self.close_handle = close_handle
         self._closed = False
 
-    def __enter__(self) -> "_Reader":
+    def __enter__(self) -> _Reader:
         self.handle.__enter__()
         return self
 
@@ -278,7 +278,7 @@ class _Reader(RawIOBase, BinaryIO):
 class _ReadContext(ContextManager[_I], Generic[_I]):
     """A utility class to handle a context for both a reader and a progress."""
 
-    def __init__(self, progress: "Progress", reader: _I) -> None:
+    def __init__(self, progress: Progress, reader: _I) -> None:
         self.progress = progress
         self.reader: _I = reader
 
@@ -332,7 +332,7 @@ def wrap_file(
 
     """
 
-    columns: list["ProgressColumn"] = (
+    columns: list[ProgressColumn] = (
         [TextColumn("[progress.description]{task.description}")] if description else []
     )
     columns.extend(
@@ -363,7 +363,7 @@ def wrap_file(
 
 @typing.overload
 def open(
-    file: "str | PathLike[str] | bytes",
+    file: str | PathLike[str] | bytes,
     mode: Literal["rt"] | Literal["r"],
     buffering: int = -1,
     encoding: str | None = None,
@@ -388,7 +388,7 @@ def open(
 
 @typing.overload
 def open(
-    file: "str | PathLike[str] | bytes",
+    file: str | PathLike[str] | bytes,
     mode: Literal["rb"],
     buffering: int = -1,
     encoding: str | None = None,
@@ -412,7 +412,7 @@ def open(
 
 
 def open(
-    file: "str | PathLike[str] | bytes",
+    file: str | PathLike[str] | bytes,
     mode: Literal["rb"] | Literal["rt"] | Literal["r"] = "r",
     buffering: int = -1,
     encoding: str | None = None,
@@ -459,7 +459,7 @@ def open(
 
     """
 
-    columns: list["ProgressColumn"] = (
+    columns: list[ProgressColumn] = (
         [TextColumn("[progress.description]{task.description}")] if description else []
     )
     columns.extend(
@@ -511,7 +511,7 @@ class ProgressColumn(ABC):
         """Get a table column, used to build tasks table."""
         return self._table_column or Column()
 
-    def __call__(self, task: "Task") -> RenderableType:
+    def __call__(self, task: Task) -> RenderableType:
         """Called by the Progress object to return a renderable for the given task.
 
         Args:
@@ -535,7 +535,7 @@ class ProgressColumn(ABC):
         return renderable
 
     @abstractmethod
-    def render(self, task: "Task") -> RenderableType:
+    def render(self, task: Task) -> RenderableType:
         """Should return a renderable object."""
 
 
@@ -552,7 +552,7 @@ class RenderableColumn(ProgressColumn):
         self.renderable = renderable
         super().__init__(table_column=table_column)
 
-    def render(self, task: "Task") -> RenderableType:
+    def render(self, task: Task) -> RenderableType:
         return self.renderable
 
 
@@ -597,7 +597,7 @@ class SpinnerColumn(ProgressColumn):
         """
         self.spinner = Spinner(spinner_name, style=spinner_style, speed=speed)
 
-    def render(self, task: "Task") -> RenderableType:
+    def render(self, task: Task) -> RenderableType:
         text = (
             self.finished_text
             if task.finished
@@ -625,7 +625,7 @@ class TextColumn(ProgressColumn):
         self.highlighter = highlighter
         super().__init__(table_column=table_column or Column(no_wrap=True))
 
-    def render(self, task: "Task") -> Text:
+    def render(self, task: Task) -> Text:
         _text = self.text_format.format(task=task)
         if self.markup:
             text = Text.from_markup(_text, style=self.style, justify=self.justify)
@@ -663,7 +663,7 @@ class BarColumn(ProgressColumn):
         self.pulse_style = pulse_style
         super().__init__(table_column=table_column)
 
-    def render(self, task: "Task") -> ProgressBar:
+    def render(self, task: Task) -> ProgressBar:
         """Gets a progress bar widget for a task."""
         return ProgressBar(
             total=max(0, task.total) if task.total is not None else None,
@@ -681,7 +681,7 @@ class BarColumn(ProgressColumn):
 class TimeElapsedColumn(ProgressColumn):
     """Renders time elapsed."""
 
-    def render(self, task: "Task") -> Text:
+    def render(self, task: Task) -> Text:
         """Show time elapsed."""
         elapsed = task.finished_time if task.finished else task.elapsed
         if elapsed is None:
@@ -746,7 +746,7 @@ class TaskProgressColumn(TextColumn):
         data_speed = speed / unit
         return Text(f"{data_speed:.1f}{suffix} it/s", style="progress.percentage")
 
-    def render(self, task: "Task") -> Text:
+    def render(self, task: Task) -> Text:
         if task.total is None and self.show_speed:
             return self.render_speed(task.finished_speed or task.speed)
         text_format = (
@@ -783,7 +783,7 @@ class TimeRemainingColumn(ProgressColumn):
         self.elapsed_when_finished = elapsed_when_finished
         super().__init__(table_column=table_column)
 
-    def render(self, task: "Task") -> Text:
+    def render(self, task: Task) -> Text:
         """Show time remaining."""
         if self.elapsed_when_finished and task.finished:
             task_time = task.finished_time
@@ -813,7 +813,7 @@ class TimeRemainingColumn(ProgressColumn):
 class FileSizeColumn(ProgressColumn):
     """Renders completed filesize."""
 
-    def render(self, task: "Task") -> Text:
+    def render(self, task: Task) -> Text:
         """Show data completed."""
         data_size = filesize.decimal(int(task.completed))
         return Text(data_size, style="progress.filesize")
@@ -822,7 +822,7 @@ class FileSizeColumn(ProgressColumn):
 class TotalFileSizeColumn(ProgressColumn):
     """Renders total filesize."""
 
-    def render(self, task: "Task") -> Text:
+    def render(self, task: Task) -> Text:
         """Show data completed."""
         data_size = filesize.decimal(int(task.total)) if task.total is not None else ""
         return Text(data_size, style="progress.filesize.total")
@@ -844,7 +844,7 @@ class MofNCompleteColumn(ProgressColumn):
         self.separator = separator
         super().__init__(table_column=table_column)
 
-    def render(self, task: "Task") -> Text:
+    def render(self, task: Task) -> Text:
         """Show completed/total."""
         completed = int(task.completed)
         total = int(task.total) if task.total is not None else "?"
@@ -868,7 +868,7 @@ class DownloadColumn(ProgressColumn):
         self.binary_units = binary_units
         super().__init__(table_column=table_column)
 
-    def render(self, task: "Task") -> Text:
+    def render(self, task: Task) -> Text:
         """Calculate common unit for completed and total."""
         completed = int(task.completed)
 
@@ -907,7 +907,7 @@ class DownloadColumn(ProgressColumn):
 class TransferSpeedColumn(ProgressColumn):
     """Renders human readable transfer speed."""
 
-    def render(self, task: "Task") -> Text:
+    def render(self, task: Task) -> Text:
         """Show data transfer speed."""
         speed = task.finished_speed or task.speed
         if speed is None:
@@ -1272,7 +1272,7 @@ class Progress(JupyterMixin):
     @typing.overload
     def open(
         self,
-        file: "str | PathLike[str] | bytes",
+        file: str | PathLike[str] | bytes,
         mode: Literal["rb"],
         buffering: int = -1,
         encoding: str | None = None,
@@ -1288,7 +1288,7 @@ class Progress(JupyterMixin):
     @typing.overload
     def open(
         self,
-        file: "str | PathLike[str] | bytes",
+        file: str | PathLike[str] | bytes,
         mode: Literal["r"] | Literal["rt"],
         buffering: int = -1,
         encoding: str | None = None,
@@ -1303,7 +1303,7 @@ class Progress(JupyterMixin):
 
     def open(
         self,
-        file: "str | PathLike[str] | bytes",
+        file: str | PathLike[str] | bytes,
         mode: Literal["rb"] | Literal["rt"] | Literal["r"] = "r",
         buffering: int = -1,
         encoding: str | None = None,
@@ -1349,7 +1349,7 @@ class Progress(JupyterMixin):
         elif _mode in ("rt", "r"):
             if buffering == 0:
                 raise ValueError("can't have unbuffered text I/O")
-            elif buffering == 1:
+            if buffering == 1:
                 buffering = -1
 
         # attempt to get the total with `os.stat`
@@ -1363,7 +1363,7 @@ class Progress(JupyterMixin):
             self.update(task_id, total=total)
 
         # open the file in binary mode,
-        handle = io.open(file, "rb", buffering=buffering)
+        handle = builtins.open(file, "rb", buffering=buffering)
         reader = _Reader(handle, self, task_id, close_handle=True)
 
         # wrap the reader in a `TextIOWrapper` if text mode

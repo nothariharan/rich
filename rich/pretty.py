@@ -11,7 +11,8 @@ from dataclasses import dataclass, fields, is_dataclass
 from inspect import isclass
 from itertools import islice
 from types import MappingProxyType
-from typing import TYPE_CHECKING, Any, Callable, Iterable, Sequence
+from typing import TYPE_CHECKING, Any
+from collections.abc import Callable, Iterable, Sequence
 
 from rich.repr import RichReprResult
 
@@ -226,8 +227,7 @@ def install(
                         max_depth=max_depth,
                         expand_all=expand_all,
                     )
-                else:
-                    return repr(value)
+                return repr(value)
 
         # replace plain text formatter with rich formatter
         rich_formatter = RichFormatter()
@@ -274,8 +274,8 @@ class Pretty(JupyterMixin):
         self._object = _object
         self.highlighter = highlighter or ReprHighlighter()
         self.indent_size = indent_size
-        self.justify: "JustifyMethod | None" = justify
-        self.overflow: "OverflowMethod | None" = overflow
+        self.justify: JustifyMethod | None = justify
+        self.overflow: OverflowMethod | None = overflow
         self.no_wrap = no_wrap
         self.indent_guides = indent_guides
         self.max_length = max_length
@@ -536,10 +536,7 @@ class _Line:
     def __str__(self) -> str:
         if self.last:
             return f"{self.whitespace}{self.text}{self.node or ''}"
-        else:
-            return (
-                f"{self.whitespace}{self.text}{self.node or ''}{self.suffix.rstrip()}"
-            )
+        return f"{self.whitespace}{self.text}{self.node or ''}{self.suffix.rstrip()}"
 
 
 def _is_namedtuple(obj: Any) -> bool:
@@ -712,9 +709,9 @@ def traverse(
                         last=root,
                     )
 
-                    def iter_attrs() -> (
-                        Iterable[tuple[str, Any, Callable[[Any], str] | None]]
-                    ):
+                    def iter_attrs() -> Iterable[
+                        tuple[str, Any, Callable[[Any], str] | None]
+                    ]:
                         """Iterate over attr fields and values."""
                         for attr in attr_fields:
                             if attr.repr:

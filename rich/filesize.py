@@ -12,7 +12,7 @@ See Also:
 
 __all__ = ["decimal"]
 
-from typing import Iterable
+from collections.abc import Iterable
 
 
 def _to_str(
@@ -25,7 +25,7 @@ def _to_str(
 ) -> str:
     if size == 1:
         return "1 byte"
-    elif size < base:
+    if size < base:
         return f"{size:,} bytes"
 
     for i, suffix in enumerate(suffixes, 2):  # noqa: B007

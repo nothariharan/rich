@@ -1,5 +1,6 @@
 import re
-from typing import Callable, Match
+from re import Match
+from collections.abc import Callable
 
 _ReStringMatch = Match[str]  # regex match object
 _ReSubCallable = Callable[[_ReStringMatch], str]  # Callable invoked by re.sub

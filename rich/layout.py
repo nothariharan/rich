@@ -2,7 +2,8 @@ from abc import ABC, abstractmethod
 from itertools import islice
 from operator import itemgetter
 from threading import RLock
-from typing import TYPE_CHECKING, Iterable, NamedTuple, Sequence
+from typing import TYPE_CHECKING, NamedTuple
+from collections.abc import Iterable, Sequence
 
 from ._ratio import ratio_resolve
 from .align import Align
@@ -196,11 +197,10 @@ class Layout:
         """
         if self.name == name:
             return self
-        else:
-            for child in self._children:
-                named_layout = child.get(name)
-                if named_layout is not None:
-                    return named_layout
+        for child in self._children:
+            named_layout = child.get(name)
+            if named_layout is not None:
+                return named_layout
         return None
 
     def __getitem__(self, name: str) -> "Layout":
@@ -371,7 +371,7 @@ class Layout:
             for layout, region in region_map.items()
             if not layout.children
         ]
-        render_map: dict["Layout", "LayoutRender"] = {}
+        render_map: dict[Layout, LayoutRender] = {}
         render_lines = console.render_lines
         update_dimensions = options.update_dimensions
 

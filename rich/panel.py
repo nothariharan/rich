@@ -185,7 +185,7 @@ class Panel(JupyterMixin):
                         no_wrap=True,
                         end="",
                     )
-                elif align == "center":
+                if align == "center":
                     left = excess_space // 2
                     return Text.assemble(
                         (character * left, style),
@@ -194,13 +194,12 @@ class Panel(JupyterMixin):
                         no_wrap=True,
                         end="",
                     )
-                else:
-                    return Text.assemble(
-                        (character * excess_space, style),
-                        text,
-                        no_wrap=True,
-                        end="",
-                    )
+                return Text.assemble(
+                    (character * excess_space, style),
+                    text,
+                    no_wrap=True,
+                    end="",
+                )
             return text
 
         title_text = self._title

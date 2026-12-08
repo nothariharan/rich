@@ -1,6 +1,7 @@
 import inspect
 from inspect import cleandoc, getdoc, getfile, isclass, ismodule, signature
-from typing import Any, Collection, Iterable
+from typing import Any
+from collections.abc import Collection, Iterable
 
 from .console import Group, RenderableType
 from .control import escape_control_codes
@@ -254,7 +255,7 @@ def get_object_types_mro_as_strings(obj: object) -> Collection[str]:
         `object_types_mro_as_strings(JSONDecoder)` will return `['json.decoder.JSONDecoder', 'builtins.object']`
     """
     return [
-        f'{getattr(type_, "__module__", "")}.{getattr(type_, "__qualname__", "")}'
+        f"{getattr(type_, '__module__', '')}.{getattr(type_, '__qualname__', '')}"
         for type_ in get_object_types_mro(obj)
     ]
 

@@ -1,5 +1,6 @@
 from itertools import chain
-from typing import TYPE_CHECKING, Iterable, Literal
+from typing import TYPE_CHECKING, Literal
+from collections.abc import Iterable
 
 from .constrain import Constrain
 from .jupyter import JupyterMixin

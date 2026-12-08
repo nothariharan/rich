@@ -35,7 +35,7 @@ class Spinner:
             spinner = SPINNERS[name]
         except KeyError:
             raise KeyError(f"no spinner called {name!r}")
-        self.text: "RenderableType | Text" = (
+        self.text: RenderableType | Text = (
             Text.from_markup(text) if isinstance(text, str) else text
         )
         self.name = name
@@ -85,12 +85,11 @@ class Spinner:
 
         if not self.text:
             return frame
-        elif isinstance(self.text, (str, Text)):
+        if isinstance(self.text, (str, Text)):
             return Text.assemble(frame, " ", self.text)
-        else:
-            table = Table.grid(padding=1)
-            table.add_row(frame, self.text)
-            return table
+        table = Table.grid(padding=1)
+        table.add_row(frame, self.text)
+        return table
 
     def update(
         self,

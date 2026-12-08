@@ -1,6 +1,7 @@
 import re
 from abc import ABC, abstractmethod
-from typing import ClassVar, Sequence
+from typing import ClassVar
+from collections.abc import Sequence
 
 from .text import Span, Text
 

@@ -1,7 +1,7 @@
 import math
 from functools import lru_cache
 from time import monotonic
-from typing import Iterable
+from collections.abc import Iterable
 
 from .color import Color, blend_rgb
 from .color_triplet import ColorTriplet

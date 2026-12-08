@@ -1,4 +1,4 @@
-from typing import Iterator
+from collections.abc import Iterator
 
 from ._loop import loop_first, loop_last
 from .console import Console, ConsoleOptions, RenderableType, RenderResult

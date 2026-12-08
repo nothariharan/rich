@@ -1,6 +1,7 @@
 from fractions import Fraction
 from math import ceil
-from typing import Protocol, Sequence, cast
+from typing import Protocol, cast
+from collections.abc import Sequence
 
 
 class Edge(Protocol):

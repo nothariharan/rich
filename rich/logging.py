@@ -5,7 +5,8 @@ import os
 from datetime import datetime
 from logging import Handler, LogRecord
 from types import ModuleType
-from typing import TYPE_CHECKING, ClassVar, Iterable
+from typing import TYPE_CHECKING, ClassVar
+from collections.abc import Iterable
 
 if TYPE_CHECKING:
     from ._log_render import FormatTimeCallable

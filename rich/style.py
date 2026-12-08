@@ -4,7 +4,8 @@ from itertools import count
 from operator import attrgetter
 from pickle import dumps, loads
 from random import getrandbits
-from typing import Any, Iterable, Union, cast
+from typing import Any, Union, cast
+from collections.abc import Iterable
 
 from . import errors
 from .color import Color, ColorParseError, ColorSystem, blend_rgb
@@ -412,10 +413,22 @@ class Style:
     def __rich_repr__(self) -> Result:
         yield "color", self.color, None
         yield "bgcolor", self.bgcolor, None
-        yield "bold", self.bold, None,
-        yield "dim", self.dim, None,
+        yield (
+            "bold",
+            self.bold,
+            None,
+        )
+        yield (
+            "dim",
+            self.dim,
+            None,
+        )
         yield "italic", self.italic, None
-        yield "underline", self.underline, None,
+        yield (
+            "underline",
+            self.underline,
+            None,
+        )
         yield "blink", self.blink, None
         yield "blink2", self.blink2, None
         yield "reverse", self.reverse, None

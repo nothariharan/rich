@@ -1,7 +1,7 @@
 from collections import defaultdict
 from itertools import chain
 from operator import itemgetter
-from typing import Iterable
+from collections.abc import Iterable
 
 from .align import Align, AlignMethod
 from .console import Console, ConsoleOptions, RenderableType, RenderResult

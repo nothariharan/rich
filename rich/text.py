@@ -2,7 +2,9 @@ import re
 from functools import partial, reduce
 from math import gcd
 from operator import itemgetter
-from typing import TYPE_CHECKING, Any, Callable, Iterable, NamedTuple, Pattern, Union
+from typing import TYPE_CHECKING, Any, NamedTuple, Union
+from re import Pattern
+from collections.abc import Callable, Iterable
 
 from ._loop import loop_last
 from ._pick import pick_bool
@@ -99,8 +101,7 @@ class Span(NamedTuple):
         if cells:
             start, end, style = self
             return Span(start, end + cells, style)
-        else:
-            return self
+        return self
 
 
 class Text(JupyterMixin):
@@ -144,8 +145,8 @@ class Text(JupyterMixin):
         sanitized_text = strip_control_codes(text)
         self._text = [sanitized_text]
         self.style = style
-        self.justify: "JustifyMethod | None" = justify
-        self.overflow: "OverflowMethod | None" = overflow
+        self.justify: JustifyMethod | None = justify
+        self.overflow: OverflowMethod | None = overflow
         self.no_wrap = no_wrap
         self.end = end
         self.tab_size = tab_size
@@ -179,7 +180,7 @@ class Text(JupyterMixin):
     def __contains__(self, other: object) -> bool:
         if isinstance(other, str):
             return other in self.plain
-        elif isinstance(other, Text):
+        if isinstance(other, Text):
             return other.plain in self.plain
         return False
 
@@ -199,15 +200,13 @@ class Text(JupyterMixin):
 
         if isinstance(slice, int):
             return get_text_at(slice)
-        else:
-            start, stop, step = slice.indices(len(self.plain))
-            if step == 1:
-                lines = self.divide([start, stop])
-                return lines[1]
-            else:
-                # This would be a bit of work to implement efficiently
-                # For now, its not required
-                raise TypeError("slices with step!=1 are not supported")
+        start, stop, step = slice.indices(len(self.plain))
+        if step == 1:
+            lines = self.divide([start, stop])
+            return lines[1]
+        # This would be a bit of work to implement efficiently
+        # For now, its not required
+        raise TypeError("slices with step!=1 are not supported")
 
     @property
     def cell_len(self) -> int:

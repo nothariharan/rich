@@ -14,16 +14,14 @@ from typing import (
     IO,
     TYPE_CHECKING,
     Any,
-    Callable,
-    Iterable,
     Literal,
-    Mapping,
     NamedTuple,
     Protocol,
     TextIO,
     Union,
     runtime_checkable,
 )
+from collections.abc import Callable, Iterable, Mapping
 
 from rich._null_file import NULL_FILE
 
@@ -465,8 +463,7 @@ class Group:
     ) -> "Measurement":
         if self.fit:
             return measure_renderables(console, options, self.renderables)
-        else:
-            return Measurement(options.max_width, options.max_width)
+        return Measurement(options.max_width, options.max_width)
 
     def __rich_console__(
         self, console: "Console", options: "ConsoleOptions"
@@ -510,10 +507,9 @@ def _is_jupyter() -> bool:  # pragma: no cover
         or shell == "ZMQInteractiveShell"
     ):
         return True  # Jupyter notebook or qtconsole
-    elif shell == "TerminalInteractiveShell":
+    if shell == "TerminalInteractiveShell":
         return False  # Terminal running IPython
-    else:
-        return False  # Other type (?)
+    return False  # Other type (?)
 
 
 COLOR_SYSTEMS = {
@@ -795,14 +791,13 @@ class Console:
                 if windows_console_features.truecolor
                 else ColorSystem.EIGHT_BIT
             )
-        else:
-            color_term = self._environ.get("COLORTERM", "").strip().lower()
-            if color_term in ("truecolor", "24bit"):
-                return ColorSystem.TRUECOLOR
-            term = self._environ.get("TERM", "").strip().lower()
-            _term_name, _hyphen, colors = term.rpartition("-")
-            color_system = _TERM_COLORS.get(colors, ColorSystem.STANDARD)
-            return color_system
+        color_term = self._environ.get("COLORTERM", "").strip().lower()
+        if color_term in ("truecolor", "24bit"):
+            return ColorSystem.TRUECOLOR
+        term = self._environ.get("TERM", "").strip().lower()
+        _term_name, _hyphen, colors = term.rpartition("-")
+        color_system = _TERM_COLORS.get(colors, ColorSystem.STANDARD)
+        return color_system
 
     def _enter_buffer(self) -> None:
         """Enter in to a buffer context, and buffer all output."""
@@ -909,8 +904,7 @@ class Console:
 
         if self._color_system is not None:
             return _COLOR_SYSTEMS_NAMES[self._color_system]
-        else:
-            return None
+        return None
 
     @property
     def encoding(self) -> str:
@@ -1932,11 +1926,10 @@ class Console:
                 offset -= 1
             assert frame is not None
             return frame.f_code.co_filename, frame.f_lineno, frame.f_locals
-        else:
-            from inspect import stack
+        from inspect import stack
 
-            frame_info = stack()[offset]
-            return frame_info.filename, frame_info.lineno, frame_info.frame.f_locals
+        frame_info = stack()[offset]
+        return frame_info.filename, frame_info.lineno, frame_info.frame.f_locals
 
     def log(
         self,
@@ -2195,9 +2188,9 @@ class Console:
             str: String containing console contents.
 
         """
-        assert (
-            self.record
-        ), "To export console contents set record=True in the constructor or instance"
+        assert self.record, (
+            "To export console contents set record=True in the constructor or instance"
+        )
 
         with self._record_buffer_lock:
             if styles:
@@ -2259,9 +2252,9 @@ class Console:
         """
         from html import escape
 
-        assert (
-            self.record
-        ), "To export console contents set record=True in the constructor or instance"
+        assert self.record, (
+            "To export console contents set record=True in the constructor or instance"
+        )
         fragments: list[str] = []
         append = fragments.append
         _theme = theme or DEFAULT_TERMINAL_THEME
@@ -2530,9 +2523,12 @@ class Console:
                 x += cell_len(text)
 
         line_offsets = [line_no * line_height + 1.5 for line_no in range(y)]
-        lines = "\n".join(f"""<clipPath id="{unique_id}-line-{line_no}">
+        lines = "\n".join(
+            f"""<clipPath id="{unique_id}-line-{line_no}">
     {make_tag("rect", x=0, y=offset, width=char_width * width, height=line_height + 0.25)}
-            </clipPath>""" for line_no, offset in enumerate(line_offsets))
+            </clipPath>"""
+            for line_no, offset in enumerate(line_offsets)
+        )
 
         styles = "\n".join(
             f".{unique_id}-r{rule_no} {{ {css} }}" for css, rule_no in classes.items()
