@@ -11,8 +11,7 @@ def test_repr():
     assert repr(Segment("foo")) == "Segment('foo')"
     home = (ControlType.HOME, 0)
     assert (
-        repr(Segment("foo", None, [home]))
-        == "Segment('foo', None, [(<ControlType.HOME: 3>, 0)])"
+        repr(Segment("foo", None, [home])) == "Segment('foo', None, [(<ControlType.HOME: 3>, 0)])"
     )
 
 
@@ -50,9 +49,7 @@ def test_split_lines_terminator_single_line():
 
 
 def test_split_and_crop_lines():
-    assert list(
-        Segment.split_and_crop_lines([Segment("Hello\nWorld!\n"), Segment("foo")], 4)
-    ) == [
+    assert list(Segment.split_and_crop_lines([Segment("Hello\nWorld!\n"), Segment("foo")], 4)) == [
         [Segment("Hell"), Segment("\n", None)],
         [Segment("Worl"), Segment("\n", None)],
         [Segment("foo"), Segment(" ")],
@@ -83,9 +80,7 @@ def test_get_shape():
 
 
 def test_set_shape():
-    assert Segment.set_shape([[Segment("Hello")]], 10) == [
-        [Segment("Hello"), Segment("     ")]
-    ]
+    assert Segment.set_shape([[Segment("Hello")]], 10) == [[Segment("Hello"), Segment("     ")]]
     assert Segment.set_shape([[Segment("Hello")]], 10, 2) == [
         [Segment("Hello"), Segment("     ")],
         [Segment(" " * 10)],
@@ -93,13 +88,11 @@ def test_set_shape():
 
 
 def test_simplify():
+    assert list(Segment.simplify([Segment("Hello"), Segment(" "), Segment("World!")])) == [
+        Segment("Hello World!")
+    ]
     assert list(
-        Segment.simplify([Segment("Hello"), Segment(" "), Segment("World!")])
-    ) == [Segment("Hello World!")]
-    assert list(
-        Segment.simplify(
-            [Segment("Hello", "red"), Segment(" ", "red"), Segment("World!", "blue")]
-        )
+        Segment.simplify([Segment("Hello", "red"), Segment(" ", "red"), Segment("World!", "blue")])
     ) == [Segment("Hello ", "red"), Segment("World!", "blue")]
     assert list(Segment.simplify([])) == []
 
@@ -198,9 +191,7 @@ def test_divide_complex():
     from rich.text import Text
 
     text = Text.from_markup(MAP)
-    console = Console(
-        color_system="truecolor", width=30, force_terminal=True, file=StringIO()
-    )
+    console = Console(color_system="truecolor", width=30, force_terminal=True, file=StringIO())
     console.print(text)
     result = console.file.getvalue()
 
@@ -317,7 +308,7 @@ def test_split_cells_mixed(segment: Segment) -> None:
     """Check that split cells splits on cell positions."""
     # Caused https://github.com/Textualize/textual/issues/4996 in Textual
 
-    for position in range(0, segment.cell_length + 1):
+    for position in range(segment.cell_length + 1):
         left, right = Segment.split_cells(segment, position)
         assert all(
             cell_len(c) > 0 for c in segment.text

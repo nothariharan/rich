@@ -6,9 +6,7 @@ from rich.status import Status
 
 
 def test_status():
-    console = Console(
-        color_system=None, width=80, legacy_windows=False, get_time=lambda: 0.0
-    )
+    console = Console(color_system=None, width=80, legacy_windows=False, get_time=lambda: 0.0)
     status = Status("foo", console=console)
     assert status.console == console
     previous_status_renderable = status.renderable
@@ -25,9 +23,7 @@ def test_status():
 
 
 def test_renderable():
-    console = Console(
-        color_system=None, width=80, legacy_windows=False, get_time=lambda: 0.0
-    )
+    console = Console(color_system=None, width=80, legacy_windows=False, get_time=lambda: 0.0)
     status = Status("foo", console=console)
     console.begin_capture()
     console.print(status)

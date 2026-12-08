@@ -53,9 +53,7 @@ def test_control_cursor_move_to(legacy_term_mock):
 
     legacy_windows_render(buffer, legacy_term_mock)
 
-    legacy_term_mock.move_cursor_to.assert_called_once_with(
-        WindowsCoordinates(row=29, col=19)
-    )
+    legacy_term_mock.move_cursor_to.assert_called_once_with(WindowsCoordinates(row=29, col=19))
 
 
 def test_control_carriage_return(legacy_term_mock):
@@ -83,9 +81,7 @@ def test_control_home(legacy_term_mock):
         (ControlType.CURSOR_BACKWARD, "move_cursor_backward"),
     ],
 )
-def test_control_cursor_single_cell_movement(
-    legacy_term_mock, control_type, method_name
-):
+def test_control_cursor_single_cell_movement(legacy_term_mock, control_type, method_name):
     buffer = [Segment("", None, [(control_type,)])]
 
     legacy_windows_render(buffer, legacy_term_mock)

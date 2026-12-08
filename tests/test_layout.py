@@ -90,9 +90,8 @@ def test_refresh_screen():
     console = Console(force_terminal=True, width=20, height=5, _environ={})
     with console.capture():
         console.print(layout)
-    with console.screen():
-        with console.capture() as capture:
-            layout.refresh_screen(console, "foo")
+    with console.screen(), console.capture() as capture:
+        layout.refresh_screen(console, "foo")
     result = capture.get()
     print()
     print(repr(result))

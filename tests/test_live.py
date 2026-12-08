@@ -1,4 +1,3 @@
-# encoding=utf-8
 import time
 
 # import pytest
@@ -68,9 +67,7 @@ def test_growing_display_transient() -> None:
 def test_growing_display_overflow_ellipsis() -> None:
     console = create_capture_console(height=5)
     console.begin_capture()
-    with Live(
-        console=console, auto_refresh=False, vertical_overflow="ellipsis"
-    ) as live:
+    with Live(console=console, auto_refresh=False, vertical_overflow="ellipsis") as live:
         display = ""
         for step in range(10):
             display += f"Step {step}\n"
@@ -152,8 +149,7 @@ def test_growing_display_file_console() -> None:
             live.update(display, refresh=True)
     output = console.end_capture()
     assert (
-        output
-        == "Step 0\nStep 1\nStep 2\nStep 3\nStep 4\nStep 5\nStep 6\nStep 7\nStep 8\nStep 9\n"
+        output == "Step 0\nStep 1\nStep 2\nStep 3\nStep 4\nStep 5\nStep 6\nStep 7\nStep 8\nStep 9\n"
     )
 
 

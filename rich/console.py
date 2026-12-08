@@ -14,16 +14,14 @@ from typing import (
     IO,
     TYPE_CHECKING,
     Any,
-    Callable,
-    Iterable,
     Literal,
-    Mapping,
     NamedTuple,
     Protocol,
     TextIO,
     Union,
     runtime_checkable,
 )
+from collections.abc import Callable, Iterable, Mapping
 
 from rich._null_file import NULL_FILE
 
@@ -277,9 +275,7 @@ class NewLine:
     def __init__(self, count: int = 1) -> None:
         self.count = count
 
-    def __rich_console__(
-        self, console: "Console", options: "ConsoleOptions"
-    ) -> Iterable[Segment]:
+    def __rich_console__(self, console: "Console", options: "ConsoleOptions") -> Iterable[Segment]:
         yield Segment("\n" * self.count)
 
 
@@ -291,9 +287,7 @@ class ScreenUpdate:
         self.x = x
         self.y = y
 
-    def __rich_console__(
-        self, console: "Console", options: ConsoleOptions
-    ) -> RenderResult:
+    def __rich_console__(self, console: "Console", options: ConsoleOptions) -> RenderResult:
         x = self.x
         move_to = Control.move_to
         for offset, line in enumerate(self._lines, self.y):
@@ -328,9 +322,7 @@ class Capture:
     def get(self) -> str:
         """Get the result of the capture."""
         if self._result is None:
-            raise CaptureError(
-                "Capture result is not available until context manager exits."
-            )
+            raise CaptureError("Capture result is not available until context manager exits.")
         return self._result
 
 
@@ -397,17 +389,13 @@ class PagerContext:
 class ScreenContext:
     """A context manager that enables an alternative screen. See :meth:`~rich.console.Console.screen` for usage."""
 
-    def __init__(
-        self, console: "Console", hide_cursor: bool, style: StyleType = ""
-    ) -> None:
+    def __init__(self, console: "Console", hide_cursor: bool, style: StyleType = "") -> None:
         self.console = console
         self.hide_cursor = hide_cursor
         self.screen = Screen(style=style)
         self._changed = False
 
-    def update(
-        self, *renderables: RenderableType, style: StyleType | None = None
-    ) -> None:
+    def update(self, *renderables: RenderableType, style: StyleType | None = None) -> None:
         """Update the screen.
 
         Args:
@@ -416,9 +404,7 @@ class ScreenContext:
             style: (Style, optional): Replacement style, or None for no change. Defaults to None.
         """
         if renderables:
-            self.screen.renderable = (
-                Group(*renderables) if len(renderables) > 1 else renderables[0]
-            )
+            self.screen.renderable = Group(*renderables) if len(renderables) > 1 else renderables[0]
         if style is not None:
             self.screen.style = style
         self.console.print(self.screen, end="")
@@ -460,17 +446,12 @@ class Group:
             self._render = list(self._renderables)
         return self._render
 
-    def __rich_measure__(
-        self, console: "Console", options: "ConsoleOptions"
-    ) -> "Measurement":
+    def __rich_measure__(self, console: "Console", options: "ConsoleOptions") -> "Measurement":
         if self.fit:
             return measure_renderables(console, options, self.renderables)
-        else:
-            return Measurement(options.max_width, options.max_width)
+        return Measurement(options.max_width, options.max_width)
 
-    def __rich_console__(
-        self, console: "Console", options: "ConsoleOptions"
-    ) -> RenderResult:
+    def __rich_console__(self, console: "Console", options: "ConsoleOptions") -> RenderResult:
         yield from self.renderables
 
 
@@ -510,10 +491,9 @@ def _is_jupyter() -> bool:  # pragma: no cover
         or shell == "ZMQInteractiveShell"
     ):
         return True  # Jupyter notebook or qtconsole
-    elif shell == "TerminalInteractiveShell":
+    if shell == "TerminalInteractiveShell":
         return False  # Terminal running IPython
-    else:
-        return False  # Other type (?)
+    return False  # Other type (?)
 
 
 COLOR_SYSTEMS = {
@@ -539,9 +519,7 @@ class RenderHook(ABC):
     """Provides hooks in to the render process."""
 
     @abstractmethod
-    def process_renderables(
-        self, renderables: list[ConsoleRenderable]
-    ) -> list[ConsoleRenderable]:
+    def process_renderables(self, renderables: list[ConsoleRenderable]) -> list[ConsoleRenderable]:
         """Called with a list of objects to render.
 
         This method can return a new list of renderables, or modify and return the same list.
@@ -613,9 +591,7 @@ class Console:
     def __init__(
         self,
         *,
-        color_system: (
-            Literal["auto", "standard", "256", "truecolor", "windows"] | None
-        ) = "auto",
+        color_system: (Literal["auto", "standard", "256", "truecolor", "windows"] | None) = "auto",
         force_terminal: bool | None = None,
         force_jupyter: bool | None = None,
         force_interactive: bool | None = None,
@@ -717,9 +693,7 @@ class Console:
         self.get_time = get_time or monotonic
         self.style = style
         self.no_color = (
-            no_color
-            if no_color is not None
-            else self._environ.get("NO_COLOR", "") != ""
+            no_color if no_color is not None else self._environ.get("NO_COLOR", "") != ""
         )
         if force_interactive is None:
             tty_interactive = self._environ.get("TTY_INTERACTIVE", None)
@@ -795,14 +769,13 @@ class Console:
                 if windows_console_features.truecolor
                 else ColorSystem.EIGHT_BIT
             )
-        else:
-            color_term = self._environ.get("COLORTERM", "").strip().lower()
-            if color_term in ("truecolor", "24bit"):
-                return ColorSystem.TRUECOLOR
-            term = self._environ.get("TERM", "").strip().lower()
-            _term_name, _hyphen, colors = term.rpartition("-")
-            color_system = _TERM_COLORS.get(colors, ColorSystem.STANDARD)
-            return color_system
+        color_term = self._environ.get("COLORTERM", "").strip().lower()
+        if color_term in ("truecolor", "24bit"):
+            return ColorSystem.TRUECOLOR
+        term = self._environ.get("TERM", "").strip().lower()
+        _term_name, _hyphen, colors = term.rpartition("-")
+        color_system = _TERM_COLORS.get(colors, ColorSystem.STANDARD)
+        return color_system
 
     def _enter_buffer(self) -> None:
         """Enter in to a buffer context, and buffer all output."""
@@ -909,8 +882,7 @@ class Console:
 
         if self._color_system is not None:
             return _COLOR_SYSTEMS_NAMES[self._color_system]
-        else:
-            return None
+        return None
 
     @property
     def encoding(self) -> str:
@@ -934,9 +906,7 @@ class Console:
             return self._force_terminal
 
         # Fudge for Idle
-        if hasattr(sys.stdin, "__module__") and sys.stdin.__module__.startswith(
-            "idlelib"
-        ):
+        if hasattr(sys.stdin, "__module__") and sys.stdin.__module__.startswith("idlelib"):
             # Return False for Idle which claims to be a tty but can't handle ansi codes
             return False
 
@@ -1254,9 +1224,7 @@ class Console:
             return True
         return False
 
-    def screen(
-        self, hide_cursor: bool = True, style: StyleType | None = None
-    ) -> "ScreenContext":
+    def screen(self, hide_cursor: bool = True, style: StyleType | None = None) -> "ScreenContext":
         """Context manager to enable and disable 'alternative screen' mode.
 
         Args:
@@ -1325,9 +1293,7 @@ class Console:
         try:
             iter_render = iter(render_iterable)
         except TypeError:
-            raise errors.NotRenderableError(
-                f"object {render_iterable!r} is not renderable"
-            )
+            raise errors.NotRenderableError(f"object {render_iterable!r} is not renderable")
         _Segment = Segment
         _options = _options.reset_height()
         for render_output in iter_render:
@@ -1461,9 +1427,7 @@ class Console:
 
         return rich_text
 
-    def get_style(
-        self, name: str | Style, *, default: Style | str | None = None
-    ) -> Style:
+    def get_style(self, name: str | Style, *, default: Style | str | None = None) -> Style:
         """Get a Style instance by its theme name or parse a definition.
 
         Args:
@@ -1487,9 +1451,7 @@ class Console:
         except errors.StyleSyntaxError as error:
             if default is not None:
                 return self.get_style(default)
-            raise errors.MissingStyle(
-                f"Failed to get style {name!r}; {error}"
-            ) from None
+            raise errors.MissingStyle(f"Failed to get style {name!r}; {error}") from None
 
     def _collect_renderables(
         self,
@@ -1735,16 +1697,11 @@ class Console:
                             new_segments.append(new_line)
 
             if new_line_start:
-                if (
-                    len("".join(segment.text for segment in new_segments).splitlines())
-                    > 1
-                ):
+                if len("".join(segment.text for segment in new_segments).splitlines()) > 1:
                     new_segments.insert(0, Segment.line())
             if crop:
                 buffer_extend = self._buffer.extend
-                for line in Segment.split_and_crop_lines(
-                    new_segments, self.width, pad=False
-                ):
+                for line in Segment.split_and_crop_lines(new_segments, self.width, pad=False):
                     buffer_extend(line)
             else:
                 self._buffer.extend(new_segments)
@@ -1794,9 +1751,7 @@ class Console:
             )
         else:
             if not isinstance(json, str):
-                raise TypeError(
-                    f"json must be str. Did you mean print_json(data={json!r}) ?"
-                )
+                raise TypeError(f"json must be str. Did you mean print_json(data={json!r}) ?")
             json_renderable = JSON(
                 json,
                 indent=indent,
@@ -1844,9 +1799,7 @@ class Console:
         lines = self.render_lines(renderable, options=render_options)
         self.update_screen_lines(lines, x, y)
 
-    def update_screen_lines(
-        self, lines: list[list[Segment]], x: int = 0, y: int = 0
-    ) -> None:
+    def update_screen_lines(self, lines: list[list[Segment]], x: int = 0, y: int = 0) -> None:
         """Update lines of the screen at a given offset.
 
         Args:
@@ -1932,11 +1885,10 @@ class Console:
                 offset -= 1
             assert frame is not None
             return frame.f_code.co_filename, frame.f_lineno, frame.f_locals
-        else:
-            from inspect import stack
+        from inspect import stack
 
-            frame_info = stack()[offset]
-            return frame_info.filename, frame_info.lineno, frame_info.frame.f_locals
+        frame_info = stack()[offset]
+        return frame_info.filename, frame_info.lineno, frame_info.frame.f_locals
 
     def log(
         self,
@@ -1991,9 +1943,7 @@ class Console:
                 from .scope import render_scope
 
                 locals_map = {
-                    key: value
-                    for key, value in locals.items()
-                    if not key.startswith("__")
+                    key: value for key, value in locals.items() if not key.startswith("__")
                 }
                 renderables.append(render_scope(locals_map, title="[i]locals"))
 
@@ -2016,9 +1966,7 @@ class Console:
             for renderable in renderables:
                 extend(render(renderable, render_options))
             buffer_extend = self._buffer.extend
-            for line in Segment.split_and_crop_lines(
-                new_segments, self.width, pad=False
-            ):
+            for line in Segment.split_and_crop_lines(new_segments, self.width, pad=False):
                 buffer_extend(line)
 
     def on_broken_pipe(self) -> None:
@@ -2070,9 +2018,7 @@ class Console:
                         if self.legacy_windows:
                             fileno = get_fileno(self.file)
                             if fileno is not None:
-                                use_legacy_windows_render = (
-                                    fileno in _STD_STREAMS_OUTPUT
-                                )
+                                use_legacy_windows_render = fileno in _STD_STREAMS_OUTPUT
 
                         if use_legacy_windows_render:
                             from rich._win32_console import LegacyWindowsTerm
@@ -2195,9 +2141,9 @@ class Console:
             str: String containing console contents.
 
         """
-        assert (
-            self.record
-        ), "To export console contents set record=True in the constructor or instance"
+        assert self.record, (
+            "To export console contents set record=True in the constructor or instance"
+        )
 
         with self._record_buffer_lock:
             if styles:
@@ -2207,9 +2153,7 @@ class Console:
                 )
             else:
                 text = "".join(
-                    segment.text
-                    for segment in self._record_buffer
-                    if not segment.control
+                    segment.text for segment in self._record_buffer if not segment.control
                 )
             if clear:
                 del self._record_buffer[:]
@@ -2259,9 +2203,9 @@ class Console:
         """
         from html import escape
 
-        assert (
-            self.record
-        ), "To export console contents set record=True in the constructor or instance"
+        assert self.record, (
+            "To export console contents set record=True in the constructor or instance"
+        )
         fragments: list[str] = []
         append = fragments.append
         _theme = theme or DEFAULT_TERMINAL_THEME
@@ -2271,9 +2215,7 @@ class Console:
 
         with self._record_buffer_lock:
             if inline_styles:
-                for text, style, _ in Segment.filter_control(
-                    Segment.simplify(self._record_buffer)
-                ):
+                for text, style, _ in Segment.filter_control(Segment.simplify(self._record_buffer)):
                     text = escape(text)
                     if style:
                         rule = style.get_html_style(_theme)
@@ -2283,9 +2225,7 @@ class Console:
                     append(text)
             else:
                 styles: dict[str, int] = {}
-                for text, style, _ in Segment.filter_control(
-                    Segment.simplify(self._record_buffer)
-                ):
+                for text, style, _ in Segment.filter_control(Segment.simplify(self._record_buffer)):
                     text = escape(text)
                     if style:
                         rule = style.get_html_style(_theme)
@@ -2450,8 +2390,7 @@ class Console:
                 return str(value)
 
             tag_attribs = " ".join(
-                f'{k.lstrip("_").replace("_", "-")}="{stringify(v)}"'
-                for k, v in attribs.items()
+                f'{k.lstrip("_").replace("_", "-")}="{stringify(v)}"' for k, v in attribs.items()
             )
             return (
                 f"<{name} {tag_attribs}>{content}</{name}>"
@@ -2530,9 +2469,12 @@ class Console:
                 x += cell_len(text)
 
         line_offsets = [line_no * line_height + 1.5 for line_no in range(y)]
-        lines = "\n".join(f"""<clipPath id="{unique_id}-line-{line_no}">
+        lines = "\n".join(
+            f"""<clipPath id="{unique_id}-line-{line_no}">
     {make_tag("rect", x=0, y=offset, width=char_width * width, height=line_height + 0.25)}
-            </clipPath>""" for line_no, offset in enumerate(line_offsets))
+            </clipPath>"""
+            for line_no, offset in enumerate(line_offsets)
+        )
 
         styles = "\n".join(
             f".{unique_id}-r{rule_no} {{ {css} }}" for css, rule_no in classes.items()

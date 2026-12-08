@@ -51,9 +51,7 @@ def test_handler():
                     if rendered_exception[preamble_start:preamble_end] == preamble:
                         break
                 else:
-                    pytest.fail(
-                        f"Frame {frame_start[0]} doesn't have the expected preamble"
-                    )
+                    pytest.fail(f"Frame {frame_start[0]} doesn't have the expected preamble")
     finally:
         sys.excepthook = old_handler
         assert old_handler == expected_old_handler
@@ -297,7 +295,16 @@ def test_suppress():
     (
         # fmt: off
         [True, 3, ["test_rich_traceback_omit_optional_local_flag", "level1", "level3"]],
-        [False, 4, ["test_rich_traceback_omit_optional_local_flag", "level1", "level2", "level3"]],
+        [
+            False,
+            4,
+            [
+                "test_rich_traceback_omit_optional_local_flag",
+                "level1",
+                "level2",
+                "level3",
+            ],
+        ],
         # fmt: on
     ),
 )
@@ -328,9 +335,7 @@ def test_rich_traceback_omit_optional_local_flag(
         assert frame_names == expected_frame_names
 
 
-@pytest.mark.skipif(
-    sys.version_info.minor >= 11, reason="Not applicable after Python 3.11"
-)
+@pytest.mark.skipif(sys.version_info.minor >= 11, reason="Not applicable after Python 3.11")
 def test_traceback_finely_grained_missing() -> None:
     """Before 3.11, the last_instruction should be None"""
     try:
@@ -341,9 +346,7 @@ def test_traceback_finely_grained_missing() -> None:
         assert last_instruction is None
 
 
-@pytest.mark.skipif(
-    sys.version_info.minor < 11, reason="Not applicable before Python 3.11"
-)
+@pytest.mark.skipif(sys.version_info.minor < 11, reason="Not applicable before Python 3.11")
 def test_traceback_finely_grained() -> None:
     """Check that last instruction is populated."""
     try:
@@ -359,9 +362,7 @@ def test_traceback_finely_grained() -> None:
         assert start[0] == end[0]
 
 
-@pytest.mark.skipif(
-    sys.version_info.minor < 11, reason="Not supported before Python 3.11"
-)
+@pytest.mark.skipif(sys.version_info.minor < 11, reason="Not supported before Python 3.11")
 def test_notes() -> None:
     """Check traceback captures __note__."""
     try:

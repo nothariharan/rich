@@ -1,5 +1,6 @@
 from itertools import zip_longest
-from typing import TYPE_CHECKING, Iterable, Iterator, TypeVar, overload
+from typing import TYPE_CHECKING, TypeVar, overload
+from collections.abc import Iterable, Iterator
 
 if TYPE_CHECKING:
     from .console import (
@@ -22,22 +23,17 @@ class Renderables:
     """A list subclass which renders its contents to the console."""
 
     def __init__(self, renderables: Iterable["RenderableType"] | None = None) -> None:
-        self._renderables: list["RenderableType"] = (
+        self._renderables: list[RenderableType] = (
             list(renderables) if renderables is not None else []
         )
 
-    def __rich_console__(
-        self, console: "Console", options: "ConsoleOptions"
-    ) -> "RenderResult":
+    def __rich_console__(self, console: "Console", options: "ConsoleOptions") -> "RenderResult":
         """Console render method to insert line-breaks."""
         yield from self._renderables
 
-    def __rich_measure__(
-        self, console: "Console", options: "ConsoleOptions"
-    ) -> "Measurement":
+    def __rich_measure__(self, console: "Console", options: "ConsoleOptions") -> "Measurement":
         dimensions = [
-            Measurement.get(console, options, renderable)
-            for renderable in self._renderables
+            Measurement.get(console, options, renderable) for renderable in self._renderables
         ]
         if not dimensions:
             return Measurement(1, 1)
@@ -56,7 +52,7 @@ class Lines:
     """A list subclass which can render to the console."""
 
     def __init__(self, lines: Iterable["Text"] = ()) -> None:
-        self._lines: list["Text"] = list(lines)
+        self._lines: list[Text] = list(lines)
 
     def __repr__(self) -> str:
         return f"Lines({self._lines!r})"
@@ -80,9 +76,7 @@ class Lines:
     def __len__(self) -> int:
         return self._lines.__len__()
 
-    def __rich_console__(
-        self, console: "Console", options: "ConsoleOptions"
-    ) -> "RenderResult":
+    def __rich_console__(self, console: "Console", options: "ConsoleOptions") -> "RenderResult":
         """Console render method to insert line-breaks."""
         yield from self._lines
 
@@ -142,9 +136,7 @@ class Lines:
                         num_spaces += 1
                         index = (index + 1) % len(spaces)
                 tokens: list[Text] = []
-                for index, (word, next_word) in enumerate(
-                    zip_longest(words, words[1:])
-                ):
+                for index, (word, next_word) in enumerate(zip_longest(words, words[1:])):
                     tokens.append(word)
                     if index < len(spaces):
                         style = word.get_style_at_offset(console, -1)

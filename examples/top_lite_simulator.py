@@ -25,9 +25,9 @@ class Process:
     @property
     def memory_str(self) -> str:
         if self.memory > 1e6:
-            return f"{int(self.memory/1e6)}M"
+            return f"{int(self.memory / 1e6)}M"
         if self.memory > 1e3:
-            return f"{int(self.memory/1e3)}K"
+            return f"{int(self.memory / 1e3)}K"
         return str(self.memory)
 
     @property
@@ -54,9 +54,7 @@ def create_process_table(height: int) -> Table:
         key=lambda p: p.cpu_percent,
         reverse=True,
     )
-    table = Table(
-        "PID", "Command", "CPU %", "Memory", "Time", "Thread #", "State", box=box.SIMPLE
-    )
+    table = Table("PID", "Command", "CPU %", "Memory", "Time", "Thread #", "State", box=box.SIMPLE)
 
     for process in processes:
         table.add_row(

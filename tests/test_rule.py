@@ -43,7 +43,9 @@ def test_rule_align():
     console.rule()
     result = console.file.getvalue()
     print(repr(result))
-    expected = "───── foo ──────\nfoo ────────────\n───── foo ──────\n──────────── foo\n────────────────\n"
+    expected = (
+        "───── foo ──────\nfoo ────────────\n───── foo ──────\n──────────── foo\n────────────────\n"
+    )
     assert result == expected
 
 

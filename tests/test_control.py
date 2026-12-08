@@ -22,9 +22,7 @@ def test_escape_control_codes():
 def test_control_move_to():
     control = Control.move_to(5, 10)
     print(control.segment)
-    assert control.segment == Segment(
-        "\x1b[11;6H", None, [(ControlType.CURSOR_MOVE_TO, 5, 10)]
-    )
+    assert control.segment == Segment("\x1b[11;6H", None, [(ControlType.CURSOR_MOVE_TO, 5, 10)])
 
 
 def test_control_move():

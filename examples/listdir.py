@@ -26,9 +26,7 @@ else:
         text.highlight_regex(r"\..*?$", "bold")
         return text
 
-    filenames = [
-        filename for filename in os.listdir(root_path) if not filename.startswith(".")
-    ]
+    filenames = [filename for filename in os.listdir(root_path) if not filename.startswith(".")]
     filenames.sort(key=lambda filename: filename.lower())
     filename_text = [make_filename_text(filename) for filename in filenames]
     columns = Columns(filename_text, equal=True, column_first=True)

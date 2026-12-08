@@ -1,7 +1,7 @@
 import io
 import sys
 from types import ModuleType
-from typing import Sequence
+from collections.abc import Sequence
 
 import pytest
 
@@ -398,8 +398,6 @@ def test_inspect_module_with_class():
     class Thing:
         """Docstring"""
 
-        pass
-
     module = ModuleType("my_module")
     module.SomeClass = Thing
     module.function = function
@@ -487,10 +485,14 @@ def test_object_types_mro(obj: object, expected_result: Sequence[type]):
         [str, ["builtins.str", "builtins.object"]],
         [Foo(1), [f"{__name__}.Foo", "builtins.object"]],
         [Foo, [f"{__name__}.Foo", "builtins.object"]],
-        [FooSubclass(1),
-         [f"{__name__}.FooSubclass", f"{__name__}.Foo", "builtins.object"]],
-        [FooSubclass,
-         [f"{__name__}.FooSubclass", f"{__name__}.Foo", "builtins.object"]],
+        [
+            FooSubclass(1),
+            [f"{__name__}.FooSubclass", f"{__name__}.Foo", "builtins.object"],
+        ],
+        [
+            FooSubclass,
+            [f"{__name__}.FooSubclass", f"{__name__}.Foo", "builtins.object"],
+        ],
         # fmt: on
     ),
 )
@@ -517,7 +519,5 @@ def test_object_types_mro_as_strings(obj: object, expected_result: Sequence[str]
         # fmt: on
     ),
 )
-def test_object_is_one_of_types(
-    obj: object, types: Sequence[str], expected_result: bool
-):
+def test_object_is_one_of_types(obj: object, types: Sequence[str], expected_result: bool):
     assert is_object_one_of_types(obj, types) is expected_result

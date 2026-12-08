@@ -18,9 +18,7 @@ handler = RichHandler(
     enable_link_path=False,
 )
 
-logging.basicConfig(
-    level="NOTSET", format="%(message)s", datefmt="[DATE]", handlers=[handler]
-)
+logging.basicConfig(level="NOTSET", format="%(message)s", datefmt="[DATE]", handlers=[handler])
 log = logging.getLogger("rich")
 
 

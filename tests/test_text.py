@@ -211,9 +211,7 @@ def test_highlight_regex():
     text = Text("Ada Lovelace, Alan Turing")
 
     count = text.highlight_regex(
-        re.compile(
-            r"(?P<yellow>[A-Za-z]+)[ ]+(?P<red>[A-Za-z]+)(?P<NEVER_MATCH>NEVER_MATCH)*"
-        )
+        re.compile(r"(?P<yellow>[A-Za-z]+)[ ]+(?P<red>[A-Za-z]+)(?P<NEVER_MATCH>NEVER_MATCH)*")
     )
 
     # The number of matched name should be 2
@@ -656,10 +654,7 @@ def test_no_wrap_no_crop():
     console.print(text, no_wrap=True, crop=False, overflow="ignore")
 
     print(repr(console.file.getvalue()))
-    assert (
-        console.file.getvalue()
-        == "Hello World!Hello Wo\nHello World!Hello World!Hello World!\n"
-    )
+    assert console.file.getvalue() == "Hello World!Hello Wo\nHello World!Hello World!Hello World!\n"
 
 
 def test_fit():
@@ -679,9 +674,7 @@ def test_wrap_tabs():
 
 def test_render():
     console = Console(width=15, record=True)
-    text = Text.from_markup(
-        "[u][b]Where[/b] there is a [i]Will[/i], there is a Way.[/u]"
-    )
+    text = Text.from_markup("[u][b]Where[/b] there is a [i]Will[/i], there is a Way.[/u]")
     console.print(text)
     output = console.export_text(styles=True)
     expected = "\x1b[1;4mWhere\x1b[0m\x1b[4m there is \x1b[0m\n\x1b[4ma \x1b[0m\x1b[3;4mWill\x1b[0m\x1b[4m, there \x1b[0m\n\x1b[4mis a Way.\x1b[0m\n"
@@ -982,7 +975,9 @@ foo = [
     result = text.with_indent_guides()
     print(result.plain)
     print(repr(result.plain))
-    expected = "for a in range(10):\n│   print(a)\n\nfoo = [\n│   1,\n│   {\n│   │   2\n│   }\n]\n\n"
+    expected = (
+        "for a in range(10):\n│   print(a)\n\nfoo = [\n│   1,\n│   {\n│   │   2\n│   }\n]\n\n"
+    )
     assert result.plain == expected
 
 

@@ -30,9 +30,7 @@ def test_rich() -> None:
     as_text = color.__rich__()
     print(repr(as_text))
     print(repr(as_text.spans))
-    assert as_text == Text(
-        "<color 'red' (standard)⬤ >", spans=[Span(23, 24, Style(color=color))]
-    )
+    assert as_text == Text("<color 'red' (standard)⬤ >", spans=[Span(23, 24, Style(color=color))])
 
 
 def test_system() -> None:
@@ -51,12 +49,8 @@ def test_truecolor() -> None:
     assert Color.parse("color(1)").get_truecolor() == ColorTriplet(128, 0, 0)
     assert Color.parse("color(17)").get_truecolor() == ColorTriplet(0, 0, 95)
     assert Color.parse("default").get_truecolor() == ColorTriplet(0, 0, 0)
-    assert Color.parse("default").get_truecolor(foreground=False) == ColorTriplet(
-        255, 255, 255
-    )
-    assert Color("red", ColorType.WINDOWS, number=1).get_truecolor() == ColorTriplet(
-        197, 15, 31
-    )
+    assert Color.parse("default").get_truecolor(foreground=False) == ColorTriplet(255, 255, 255)
+    assert Color("red", ColorType.WINDOWS, number=1).get_truecolor() == ColorTriplet(197, 15, 31)
 
 
 def test_parse_success() -> None:
@@ -64,9 +58,7 @@ def test_parse_success() -> None:
     assert Color.parse("red") == Color("red", ColorType.STANDARD, 1, None)
     assert Color.parse("bright_red") == Color("bright_red", ColorType.STANDARD, 9, None)
     assert Color.parse("yellow4") == Color("yellow4", ColorType.EIGHT_BIT, 106, None)
-    assert Color.parse("color(100)") == Color(
-        "color(100)", ColorType.EIGHT_BIT, 100, None
-    )
+    assert Color.parse("color(100)") == Color("color(100)", ColorType.EIGHT_BIT, 100, None)
     assert Color.parse("#112233") == Color(
         "#112233", ColorType.TRUECOLOR, None, ColorTriplet(0x11, 0x22, 0x33)
     )
@@ -124,9 +116,7 @@ def test_get_ansi_codes() -> None:
 
 
 def test_downgrade() -> None:
-    assert Color.parse("color(9)").downgrade(0) == Color(
-        "color(9)", ColorType.STANDARD, 9, None
-    )
+    assert Color.parse("color(9)").downgrade(0) == Color("color(9)", ColorType.STANDARD, 9, None)
 
     assert Color.parse("#000000").downgrade(ColorSystem.EIGHT_BIT) == Color(
         "#000000", ColorType.EIGHT_BIT, 16, None
@@ -182,6 +172,4 @@ def test_parse_rgb_hex() -> None:
 
 
 def test_blend_rgb() -> None:
-    assert blend_rgb(
-        ColorTriplet(10, 20, 30), ColorTriplet(30, 40, 50)
-    ) == ColorTriplet(20, 30, 40)
+    assert blend_rgb(ColorTriplet(10, 20, 30), ColorTriplet(30, 40, 50)) == ColorTriplet(20, 30, 40)

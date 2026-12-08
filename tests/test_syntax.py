@@ -42,9 +42,7 @@ def loop_first_last(values: Iterable[T]) -> Iterable[Tuple[bool, bool, T]]:
 
 def test_blank_lines() -> None:
     code = "\n\nimport this\n\n"
-    syntax = Syntax(
-        code, lexer="python", theme="ascii_light", code_width=30, line_numbers=True
-    )
+    syntax = Syntax(code, lexer="python", theme="ascii_light", code_width=30, line_numbers=True)
     result = render(syntax)
     print(repr(result))
     assert (
@@ -382,9 +380,7 @@ def test_syntax_padding() -> None:
     )
     console.print(syntax)
     output = console.export_text()
-    assert (
-        output == "                    \n   x = 1            \n                    \n"
-    )
+    assert output == "                    \n   x = 1            \n                    \n"
 
 
 def test_syntax_measure() -> None:

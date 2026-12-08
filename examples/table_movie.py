@@ -91,9 +91,7 @@ with Live(table_centered, console=console, screen=False, refresh_per_second=20):
         table.title = "Star Wars Box Office"
 
     with beat(10):
-        table.title = (
-            "[not italic]:popcorn:[/] Star Wars Box Office [not italic]:popcorn:[/]"
-        )
+        table.title = "[not italic]:popcorn:[/] Star Wars Box Office [not italic]:popcorn:[/]"
 
     with beat(10):
         table.caption = "Made with Rich"

@@ -20,9 +20,7 @@ def test_spinner_render():
         nonlocal time
         return time
 
-    console = Console(
-        width=80, color_system=None, force_terminal=True, get_time=get_time
-    )
+    console = Console(width=80, color_system=None, force_terminal=True, get_time=get_time)
     console.begin_capture()
     spinner = Spinner("dots", "Foo")
     console.print(spinner)

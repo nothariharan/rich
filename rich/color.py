@@ -364,18 +364,18 @@ class Color(NamedTuple):
         if self.type == ColorType.TRUECOLOR:
             assert self.triplet is not None
             return self.triplet
-        elif self.type == ColorType.EIGHT_BIT:
+        if self.type == ColorType.EIGHT_BIT:
             assert self.number is not None
             return EIGHT_BIT_PALETTE[self.number]
-        elif self.type == ColorType.STANDARD:
+        if self.type == ColorType.STANDARD:
             assert self.number is not None
             return theme.ansi_colors[self.number]
-        elif self.type == ColorType.WINDOWS:
+        if self.type == ColorType.WINDOWS:
             assert self.number is not None
             return WINDOWS_PALETTE[self.number]
-        else:  # self.type == ColorType.DEFAULT:
-            assert self.number is None
-            return theme.foreground_color if foreground else theme.background_color
+        # self.type == ColorType.DEFAULT:
+        assert self.number is None
+        return theme.foreground_color if foreground else theme.background_color
 
     @classmethod
     def from_ansi(cls, number: int) -> "Color":
@@ -457,7 +457,7 @@ class Color(NamedTuple):
             )
             return cls(color, ColorType.TRUECOLOR, triplet=triplet)
 
-        elif color_8:
+        if color_8:
             number = int(color_8)
             if number > 255:
                 raise ColorParseError(f"color number must be <= 255 in {color!r}")
@@ -467,19 +467,15 @@ class Color(NamedTuple):
                 number=number,
             )
 
-        else:  #  color_rgb:
-            components = color_rgb.split(",")
-            if len(components) != 3:
-                raise ColorParseError(
-                    f"expected three components in {original_color!r}"
-                )
-            red, green, blue = components
-            triplet = ColorTriplet(int(red), int(green), int(blue))
-            if not all(component <= 255 for component in triplet):
-                raise ColorParseError(
-                    f"color components must be <= 255 in {original_color!r}"
-                )
-            return cls(color, ColorType.TRUECOLOR, triplet=triplet)
+        #  color_rgb:
+        components = color_rgb.split(",")
+        if len(components) != 3:
+            raise ColorParseError(f"expected three components in {original_color!r}")
+        red, green, blue = components
+        triplet = ColorTriplet(int(red), int(green), int(blue))
+        if not all(component <= 255 for component in triplet):
+            raise ColorParseError(f"color components must be <= 255 in {original_color!r}")
+        return cls(color, ColorType.TRUECOLOR, triplet=triplet)
 
     @lru_cache(maxsize=1024)
     def get_ansi_codes(self, foreground: bool = True) -> tuple[str, ...]:
@@ -488,26 +484,20 @@ class Color(NamedTuple):
         if _type == ColorType.DEFAULT:
             return ("39" if foreground else "49",)
 
-        elif _type == ColorType.WINDOWS:
+        if _type == ColorType.WINDOWS or _type == ColorType.STANDARD:
             number = self.number
             assert number is not None
             fore, back = (30, 40) if number < 8 else (82, 92)
             return (str(fore + number if foreground else back + number),)
 
-        elif _type == ColorType.STANDARD:
-            number = self.number
-            assert number is not None
-            fore, back = (30, 40) if number < 8 else (82, 92)
-            return (str(fore + number if foreground else back + number),)
-
-        elif _type == ColorType.EIGHT_BIT:
+        if _type == ColorType.EIGHT_BIT:
             assert self.number is not None
             return ("38" if foreground else "48", "5", str(self.number))
 
-        else:  # self.standard == ColorStandard.TRUECOLOR:
-            assert self.triplet is not None
-            red, green, blue = self.triplet
-            return ("38" if foreground else "48", "2", str(red), str(green), str(blue))
+        # self.standard == ColorStandard.TRUECOLOR:
+        assert self.triplet is not None
+        red, green, blue = self.triplet
+        return ("38" if foreground else "48", "2", str(red), str(green), str(blue))
 
     @lru_cache(maxsize=1024)
     def downgrade(self, system: ColorSystem) -> "Color":
@@ -535,13 +525,11 @@ class Color(NamedTuple):
             six_green = green / 95 if green < 95 else 1 + (green - 95) / 40
             six_blue = blue / 95 if blue < 95 else 1 + (blue - 95) / 40
 
-            color_number = (
-                16 + 36 * round(six_red) + 6 * round(six_green) + round(six_blue)
-            )
+            color_number = 16 + 36 * round(six_red) + 6 * round(six_green) + round(six_blue)
             return Color(self.name, ColorType.EIGHT_BIT, number=color_number)
 
         # Convert to standard from truecolor or 8-bit
-        elif system == ColorSystem.STANDARD:
+        if system == ColorSystem.STANDARD:
             if self.system == ColorSystem.TRUECOLOR:
                 assert self.triplet is not None
                 triplet = self.triplet
@@ -552,7 +540,7 @@ class Color(NamedTuple):
             color_number = STANDARD_PALETTE.match(triplet)
             return Color(self.name, ColorType.STANDARD, number=color_number)
 
-        elif system == ColorSystem.WINDOWS:
+        if system == ColorSystem.WINDOWS:
             if self.system == ColorSystem.TRUECOLOR:
                 assert self.triplet is not None
                 triplet = self.triplet
@@ -571,15 +559,11 @@ class Color(NamedTuple):
 def parse_rgb_hex(hex_color: str) -> ColorTriplet:
     """Parse six hex characters in to RGB triplet."""
     assert len(hex_color) == 6, "must be 6 characters"
-    color = ColorTriplet(
-        int(hex_color[0:2], 16), int(hex_color[2:4], 16), int(hex_color[4:6], 16)
-    )
+    color = ColorTriplet(int(hex_color[0:2], 16), int(hex_color[2:4], 16), int(hex_color[4:6], 16))
     return color
 
 
-def blend_rgb(
-    color1: ColorTriplet, color2: ColorTriplet, cross_fade: float = 0.5
-) -> ColorTriplet:
+def blend_rgb(color1: ColorTriplet, color2: ColorTriplet, cross_fade: float = 0.5) -> ColorTriplet:
     """Blend one RGB color in to another."""
     r1, g1, b1 = color1
     r2, g2, b2 = color2
@@ -614,8 +598,6 @@ if __name__ == "__main__":  # pragma: no cover
             table.add_row(color_cell, f"{color_number}", Text(f'"{name}"'))
         else:
             color = EIGHT_BIT_PALETTE[color_number]  # type: ignore[has-type]
-            table.add_row(
-                color_cell, str(color_number), Text(f'"{name}"'), color.hex, color.rgb
-            )
+            table.add_row(color_cell, str(color_number), Text(f'"{name}"'), color.hex, color.rgb)
 
     console.print(table)

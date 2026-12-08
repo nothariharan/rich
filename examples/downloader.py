@@ -8,7 +8,7 @@ from concurrent.futures import ThreadPoolExecutor
 import signal
 from functools import partial
 from threading import Event
-from typing import Iterable
+from collections.abc import Iterable
 from urllib.request import urlopen
 
 from rich.progress import (
@@ -63,13 +63,12 @@ def copy_url(task_id: TaskID, url: str, path: str) -> None:
 def download(urls: Iterable[str], dest_dir: str):
     """Download multiple files to the given directory."""
 
-    with progress:
-        with ThreadPoolExecutor(max_workers=4) as pool:
-            for url in urls:
-                filename = url.split("/")[-1]
-                dest_path = os.path.join(dest_dir, filename)
-                task_id = progress.add_task("download", filename=filename, start=False)
-                pool.submit(copy_url, task_id, url, dest_path)
+    with progress, ThreadPoolExecutor(max_workers=4) as pool:
+        for url in urls:
+            filename = url.split("/")[-1]
+            dest_path = os.path.join(dest_dir, filename)
+            task_id = progress.add_task("download", filename=filename, start=False)
+            pool.submit(copy_url, task_id, url, dest_path)
 
 
 if __name__ == "__main__":

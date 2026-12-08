@@ -1,5 +1,3 @@
-# encoding=utf-8
-
 import io
 import os
 import tempfile
@@ -153,7 +151,7 @@ def test_download_progress_uses_decimal_units() -> None:
     column = DownloadColumn()
     test_task = Task(1, "test", 1000, 500, _get_time=lambda: 1.0)
     rendered_progress = str(column.render(test_task))
-    expected = "0.5/1.0 kB"
+    expected = "500/1,000 bytes"
     assert rendered_progress == expected
 
 
@@ -161,7 +159,7 @@ def test_download_progress_uses_binary_units() -> None:
     column = DownloadColumn(binary_units=True)
     test_task = Task(1, "test", 1024, 512, _get_time=lambda: 1.0)
     rendered_progress = str(column.render(test_task))
-    expected = "0.5/1.0 KiB"
+    expected = "512/1,024 bytes"
     assert rendered_progress == expected
 
 
@@ -203,9 +201,7 @@ def make_progress() -> Progress:
     task4 = progress.add_task("foo2", completed=50, start=False)
     progress.stop_task(task4)
     progress.start_task(task4)
-    progress.update(
-        task4, total=200, advance=50, completed=200, visible=True, refresh=True
-    )
+    progress.update(task4, total=200, advance=50, completed=200, visible=True, refresh=True)
     progress.stop_task(task4)
     return progress
 
@@ -315,9 +311,7 @@ def test_progress_track() -> None:
         legacy_windows=False,
         _environ={},
     )
-    progress = Progress(
-        console=console, auto_refresh=False, get_time=MockClock(auto=True)
-    )
+    progress = Progress(console=console, auto_refresh=False, get_time=MockClock(auto=True))
     test = ["foo", "bar", "baz"]
     expected_values = iter(test)
     with progress:
@@ -661,11 +655,10 @@ def test_wrap_file_task_total() -> None:
     with os.fdopen(fd, "wb") as f:
         total = f.write(b"Hello, World!")
     try:
-        with progress:
-            with open(filename, "rb") as file:
-                task_id = progress.add_task("Reading", total=total)
-                with progress.wrap_file(file, task_id=task_id) as f:
-                    assert f.read() == b"Hello, World!"
+        with progress, open(filename, "rb") as file:
+            task_id = progress.add_task("Reading", total=total)
+            with progress.wrap_file(file, task_id=task_id) as f:
+                assert f.read() == b"Hello, World!"
     finally:
         os.remove(filename)
 

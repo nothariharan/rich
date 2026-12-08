@@ -26,6 +26,4 @@ with progress:
             sleep(0.01)
         progress.advance(master_task, job)
         progress.log(f"Job #{job_no} is complete")
-    progress.log(
-        Panel(":sparkle: All done! :sparkle:", border_style="green", padding=1)
-    )
+    progress.log(Panel(":sparkle: All done! :sparkle:", border_style="green", padding=1))

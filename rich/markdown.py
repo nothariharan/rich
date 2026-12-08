@@ -2,7 +2,8 @@ from __future__ import annotations
 
 import sys
 from dataclasses import dataclass
-from typing import ClassVar, Iterable, get_args
+from typing import ClassVar, get_args
+from collections.abc import Iterable
 
 from markdown_it import MarkdownIt
 from markdown_it.token import Token
@@ -73,9 +74,7 @@ class MarkdownElement:
         """
         return True
 
-    def __rich_console__(
-        self, console: Console, options: ConsoleOptions
-    ) -> RenderResult:
+    def __rich_console__(self, console: Console, options: ConsoleOptions) -> RenderResult:
         return ()
 
 
@@ -117,9 +116,7 @@ class Paragraph(TextElement):
     def __init__(self, justify: JustifyMethod) -> None:
         self.justify = justify
 
-    def __rich_console__(
-        self, console: Console, options: ConsoleOptions
-    ) -> RenderResult:
+    def __rich_console__(self, console: Console, options: ConsoleOptions) -> RenderResult:
         self.text.justify = self.justify
         yield self.text
 
@@ -155,9 +152,7 @@ class Heading(TextElement):
         self.style_name = f"markdown.{tag}"
         super().__init__()
 
-    def __rich_console__(
-        self, console: Console, options: ConsoleOptions
-    ) -> RenderResult:
+    def __rich_console__(self, console: Console, options: ConsoleOptions) -> RenderResult:
         text = self.text.copy()
         heading_justify = self.LEVEL_ALIGN.get(self.tag, "left")
         text.justify = heading_justify
@@ -179,13 +174,9 @@ class CodeBlock(TextElement):
         self.lexer_name = lexer_name
         self.theme = theme
 
-    def __rich_console__(
-        self, console: Console, options: ConsoleOptions
-    ) -> RenderResult:
+    def __rich_console__(self, console: Console, options: ConsoleOptions) -> RenderResult:
         code = str(self.text).rstrip()
-        syntax = Syntax(
-            code, self.lexer_name, theme=self.theme, word_wrap=True, padding=1
-        )
+        syntax = Syntax(code, self.lexer_name, theme=self.theme, word_wrap=True, padding=1)
         yield syntax
 
 
@@ -201,9 +192,7 @@ class BlockQuote(TextElement):
         self.elements.append(child)
         return False
 
-    def __rich_console__(
-        self, console: Console, options: ConsoleOptions
-    ) -> RenderResult:
+    def __rich_console__(self, console: Console, options: ConsoleOptions) -> RenderResult:
         render_options = options.update(width=options.max_width - 4)
         lines = console.render_lines(self.elements, render_options, style=self.style)
         style = self.style
@@ -220,9 +209,7 @@ class HorizontalRule(MarkdownElement):
 
     new_line = False
 
-    def __rich_console__(
-        self, console: Console, options: ConsoleOptions
-    ) -> RenderResult:
+    def __rich_console__(self, console: Console, options: ConsoleOptions) -> RenderResult:
         style = console.get_style("markdown.hr", default="none")
         yield Rule(style=style, characters="-")
         yield Text()
@@ -244,9 +231,7 @@ class TableElement(MarkdownElement):
             raise RuntimeError("Couldn't process markdown table.")
         return False
 
-    def __rich_console__(
-        self, console: Console, options: ConsoleOptions
-    ) -> RenderResult:
+    def __rich_console__(self, console: Console, options: ConsoleOptions) -> RenderResult:
         table = Table(
             box=box.SIMPLE,
             pad_edge=False,
@@ -354,9 +339,7 @@ class ListElement(MarkdownElement):
         self.items.append(child)
         return False
 
-    def __rich_console__(
-        self, console: Console, options: ConsoleOptions
-    ) -> RenderResult:
+    def __rich_console__(self, console: Console, options: ConsoleOptions) -> RenderResult:
         if self.list_type == "bullet_list_open":
             for item in self.items:
                 yield from item.render_bullet(console, options)
@@ -364,9 +347,7 @@ class ListElement(MarkdownElement):
             number = 1 if self.list_start is None else self.list_start
             last_number = number + len(self.items)
             for index, item in enumerate(self.items):
-                yield from item.render_number(
-                    console, options, number + index, last_number
-                )
+                yield from item.render_number(console, options, number + index, last_number)
 
 
 class ListItem(TextElement):
@@ -451,9 +432,7 @@ class ImageItem(TextElement):
         self.text = Text(justify="left")
         super().on_enter(context)
 
-    def __rich_console__(
-        self, console: Console, options: ConsoleOptions
-    ) -> RenderResult:
+    def __rich_console__(self, console: Console, options: ConsoleOptions) -> RenderResult:
         link_style = Style(link=self.link or self.destination or None)
         title = self.text or Text(self.destination.strip("/").rsplit("/", 1)[-1])
         if self.hyperlinks:
@@ -576,9 +555,7 @@ class Markdown(JupyterMixin):
             else:
                 yield token
 
-    def __rich_console__(
-        self, console: Console, options: ConsoleOptions
-    ) -> RenderResult:
+    def __rich_console__(self, console: Console, options: ConsoleOptions) -> RenderResult:
         """Render markdown to the console."""
         style = console.get_style(self.style, default="none")
         options = options.update(height=None)
@@ -635,18 +612,12 @@ class Markdown(JupyterMixin):
                     context.on_text(element.text.plain, node_type)
                     context.leave_style()
                     context.on_text(" (", node_type)
-                    link_url_style = console.get_style(
-                        "markdown.link_url", default="none"
-                    )
+                    link_url_style = console.get_style("markdown.link_url", default="none")
                     context.enter_style(link_url_style)
                     context.on_text(element.href, node_type)
                     context.leave_style()
                     context.on_text(")", node_type)
-            elif (
-                tag in inline_style_tags
-                and node_type != "fence"
-                and node_type != "code_block"
-            ):
+            elif tag in inline_style_tags and node_type != "fence" and node_type != "code_block":
                 if entering:
                     # If it's an opening inline token e.g. strong, em, etc.
                     # Then we move into a style context i.e. push to stack.
@@ -674,8 +645,7 @@ class Markdown(JupyterMixin):
                     element = context.stack.pop()
 
                     should_render = not context.stack or (
-                        context.stack
-                        and context.stack.top.on_child_close(context, element)
+                        context.stack and context.stack.top.on_child_close(context, element)
                     )
 
                     if should_render:
@@ -708,9 +678,7 @@ if __name__ == "__main__":  # pragma: no cover
     import argparse
     import sys
 
-    parser = argparse.ArgumentParser(
-        description="Render Markdown to the console with Rich"
-    )
+    parser = argparse.ArgumentParser(description="Render Markdown to the console with Rich")
     parser.add_argument(
         "path",
         metavar="PATH",
@@ -789,14 +757,10 @@ if __name__ == "__main__":  # pragma: no cover
         import pydoc
 
         fileio = io.StringIO()
-        console = Console(
-            file=fileio, force_terminal=args.force_color, width=args.width
-        )
+        console = Console(file=fileio, force_terminal=args.force_color, width=args.width)
         console.print(markdown)
         pydoc.pager(fileio.getvalue())
 
     else:
-        console = Console(
-            force_terminal=args.force_color, width=args.width, record=True
-        )
+        console = Console(force_terminal=args.force_color, width=args.width, record=True)
         console.print(markdown)

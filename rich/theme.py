@@ -1,4 +1,5 @@
-from typing import IO, Mapping
+from typing import IO
+from collections.abc import Mapping
 
 from .default_styles import DEFAULT_STYLES
 from .style import Style, StyleType
@@ -14,9 +15,7 @@ class Theme:
 
     styles: dict[str, Style]
 
-    def __init__(
-        self, styles: Mapping[str, StyleType] | None = None, inherit: bool = True
-    ):
+    def __init__(self, styles: Mapping[str, StyleType] | None = None, inherit: bool = True):
         self.styles = DEFAULT_STYLES.copy() if inherit else {}
         if styles is not None:
             self.styles.update(
@@ -57,9 +56,7 @@ class Theme:
         return theme
 
     @classmethod
-    def read(
-        cls, path: str, inherit: bool = True, encoding: str | None = None
-    ) -> "Theme":
+    def read(cls, path: str, inherit: bool = True, encoding: str | None = None) -> "Theme":
         """Read a theme from a path.
 
         Args:
@@ -97,9 +94,7 @@ class ThemeStack:
             inherit (boolean, optional): Inherit styles from current top of stack.
         """
         styles: dict[str, Style]
-        styles = (
-            {**self._entries[-1], **theme.styles} if inherit else theme.styles.copy()
-        )
+        styles = {**self._entries[-1], **theme.styles} if inherit else theme.styles.copy()
         self._entries.append(styles)
         self.get = self._entries[-1].get
 

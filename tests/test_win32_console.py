@@ -67,9 +67,7 @@ if sys.platform == "win32":
 
     def test_screen_size(win32_console_getters):
         term = LegacyWindowsTerm(sys.stdout)
-        assert term.screen_size == WindowsCoordinates(
-            row=SCREEN_HEIGHT, col=SCREEN_WIDTH
-        )
+        assert term.screen_size == WindowsCoordinates(row=SCREEN_HEIGHT, col=SCREEN_WIDTH)
 
     def test_write_text(win32_console_getters, win32_handle, capsys):
         text = "Hello, world!"
@@ -108,9 +106,7 @@ if sys.platform == "win32":
         assert second_kwargs["attributes"] == DEFAULT_STYLE_ATTRIBUTE
 
     @patch.object(_win32_console, "SetConsoleTextAttribute")
-    def test_write_styled_bold(
-        SetConsoleTextAttribute, win32_console_getters, win32_handle
-    ):
+    def test_write_styled_bold(SetConsoleTextAttribute, win32_console_getters, win32_handle):
         style = Style.parse("bold black on red")
         text = "Hello, world!"
         term = LegacyWindowsTerm(sys.stdout)
@@ -125,9 +121,7 @@ if sys.platform == "win32":
         assert first_kwargs["attributes"].value == expected_attr
 
     @patch.object(_win32_console, "SetConsoleTextAttribute")
-    def test_write_styled_reverse(
-        SetConsoleTextAttribute, win32_console_getters, win32_handle
-    ):
+    def test_write_styled_reverse(SetConsoleTextAttribute, win32_console_getters, win32_handle):
         style = Style.parse("reverse red on blue")
         text = "Hello, world!"
         term = LegacyWindowsTerm(sys.stdout)
@@ -142,9 +136,7 @@ if sys.platform == "win32":
         assert first_kwargs["attributes"].value == expected_attr
 
     @patch.object(_win32_console, "SetConsoleTextAttribute")
-    def test_write_styled_reverse(
-        SetConsoleTextAttribute, win32_console_getters, win32_handle
-    ):
+    def test_write_styled_reverse(SetConsoleTextAttribute, win32_console_getters, win32_handle):
         style = Style.parse("dim bright_red on blue")
         text = "Hello, world!"
         term = LegacyWindowsTerm(sys.stdout)
@@ -188,9 +180,7 @@ if sys.platform == "win32":
         call_args = SetConsoleTextAttribute.call_args_list
         first_args, first_kwargs = call_args[0]
 
-        expected_attr = (
-            16 | term._default_back
-        )  # 16 for blue foreground, plus default bg color
+        expected_attr = 16 | term._default_back  # 16 for blue foreground, plus default bg color
         assert first_args == (win32_handle,)
         assert first_kwargs["attributes"].value == expected_attr
 
@@ -254,9 +244,7 @@ if sys.platform == "win32":
         )
 
     @patch.object(_win32_console, "SetConsoleCursorPosition", return_value=None)
-    def test_move_cursor_to(
-        SetConsoleCursorPosition, win32_console_getters, win32_handle
-    ):
+    def test_move_cursor_to(SetConsoleCursorPosition, win32_console_getters, win32_handle):
         coords = WindowsCoordinates(row=4, col=5)
         term = LegacyWindowsTerm(sys.stdout)
 
@@ -287,9 +275,7 @@ if sys.platform == "win32":
         assert not SetConsoleCursorPosition.called
 
     @patch.object(_win32_console, "SetConsoleCursorPosition", return_value=None)
-    def test_move_cursor_up(
-        SetConsoleCursorPosition, win32_console_getters, win32_handle
-    ):
+    def test_move_cursor_up(SetConsoleCursorPosition, win32_console_getters, win32_handle):
         term = LegacyWindowsTerm(sys.stdout)
 
         term.move_cursor_up()
@@ -299,9 +285,7 @@ if sys.platform == "win32":
         )
 
     @patch.object(_win32_console, "SetConsoleCursorPosition", return_value=None)
-    def test_move_cursor_down(
-        SetConsoleCursorPosition, win32_console_getters, win32_handle
-    ):
+    def test_move_cursor_down(SetConsoleCursorPosition, win32_console_getters, win32_handle):
         term = LegacyWindowsTerm(sys.stdout)
 
         term.move_cursor_down()
@@ -311,9 +295,7 @@ if sys.platform == "win32":
         )
 
     @patch.object(_win32_console, "SetConsoleCursorPosition", return_value=None)
-    def test_move_cursor_forward(
-        SetConsoleCursorPosition, win32_console_getters, win32_handle
-    ):
+    def test_move_cursor_forward(SetConsoleCursorPosition, win32_console_getters, win32_handle):
         term = LegacyWindowsTerm(sys.stdout)
 
         term.move_cursor_forward()
@@ -329,9 +311,7 @@ if sys.platform == "win32":
         cursor_at_end_of_line = StubScreenBufferInfo(
             dwCursorPosition=COORD(SCREEN_WIDTH - 1, CURSOR_Y)
         )
-        win32_console_getters["GetConsoleScreenBufferInfo"].return_value = (
-            cursor_at_end_of_line
-        )
+        win32_console_getters["GetConsoleScreenBufferInfo"].return_value = cursor_at_end_of_line
         term = LegacyWindowsTerm(sys.stdout)
         term.move_cursor_forward()
 
@@ -340,9 +320,7 @@ if sys.platform == "win32":
         )
 
     @patch.object(_win32_console, "SetConsoleCursorPosition", return_value=None)
-    def test_move_cursor_to_column(
-        SetConsoleCursorPosition, win32_console_getters, win32_handle
-    ):
+    def test_move_cursor_to_column(SetConsoleCursorPosition, win32_console_getters, win32_handle):
         term = LegacyWindowsTerm(sys.stdout)
         term.move_cursor_to_column(5)
         SetConsoleCursorPosition.assert_called_once_with(
@@ -350,9 +328,7 @@ if sys.platform == "win32":
         )
 
     @patch.object(_win32_console, "SetConsoleCursorPosition", return_value=None)
-    def test_move_cursor_backward(
-        SetConsoleCursorPosition, win32_console_getters, win32_handle
-    ):
+    def test_move_cursor_backward(SetConsoleCursorPosition, win32_console_getters, win32_handle):
         term = LegacyWindowsTerm(sys.stdout)
         term.move_cursor_backward()
         SetConsoleCursorPosition.assert_called_once_with(
@@ -363,12 +339,8 @@ if sys.platform == "win32":
     def test_move_cursor_backward_prev_line_wrap(
         SetConsoleCursorPosition, win32_console_getters, win32_handle
     ):
-        cursor_at_start_of_line = StubScreenBufferInfo(
-            dwCursorPosition=COORD(0, CURSOR_Y)
-        )
-        win32_console_getters["GetConsoleScreenBufferInfo"].return_value = (
-            cursor_at_start_of_line
-        )
+        cursor_at_start_of_line = StubScreenBufferInfo(dwCursorPosition=COORD(0, CURSOR_Y))
+        win32_console_getters["GetConsoleScreenBufferInfo"].return_value = cursor_at_start_of_line
         term = LegacyWindowsTerm(sys.stdout)
         term.move_cursor_backward()
         SetConsoleCursorPosition.assert_called_once_with(

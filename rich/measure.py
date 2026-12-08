@@ -1,5 +1,6 @@
 from operator import itemgetter
-from typing import TYPE_CHECKING, Callable, NamedTuple, Sequence
+from typing import TYPE_CHECKING, NamedTuple
+from collections.abc import Callable, Sequence
 
 from . import errors
 from .protocol import is_renderable, rich_cast
@@ -56,9 +57,7 @@ class Measurement(NamedTuple):
         width = max(0, width)
         return Measurement(max(minimum, width), max(maximum, width))
 
-    def clamp(
-        self, min_width: int | None = None, max_width: int | None = None
-    ) -> "Measurement":
+    def clamp(self, min_width: int | None = None, max_width: int | None = None) -> "Measurement":
         """Clamp a measurement within the specified range.
 
         Args:
@@ -96,30 +95,24 @@ class Measurement(NamedTuple):
         if _max_width < 1:
             return Measurement(0, 0)
         if isinstance(renderable, str):
-            renderable = console.render_str(
-                renderable, markup=options.markup, highlight=False
-            )
+            renderable = console.render_str(renderable, markup=options.markup, highlight=False)
         renderable = rich_cast(renderable)
         if is_renderable(renderable):
-            get_console_width: (
-                Callable[["Console", "ConsoleOptions"], "Measurement"] | None
-            ) = getattr(renderable, "__rich_measure__", None)
+            get_console_width: Callable[[Console, ConsoleOptions], Measurement] | None = getattr(
+                renderable, "__rich_measure__", None
+            )
             if get_console_width is not None:
                 render_width = (
-                    get_console_width(console, options)
-                    .normalize()
-                    .with_maximum(_max_width)
+                    get_console_width(console, options).normalize().with_maximum(_max_width)
                 )
                 if render_width.maximum < 1:
                     return Measurement(0, 0)
                 return render_width.normalize()
-            else:
-                return Measurement(0, _max_width)
-        else:
-            raise errors.NotRenderableError(
-                f"Unable to get render width for {renderable!r}; "
-                "a str, Segment, or object with __rich_console__ method is required"
-            )
+            return Measurement(0, _max_width)
+        raise errors.NotRenderableError(
+            f"Unable to get render width for {renderable!r}; "
+            "a str, Segment, or object with __rich_console__ method is required"
+        )
 
 
 def measure_renderables(
@@ -141,9 +134,7 @@ def measure_renderables(
     if not renderables:
         return Measurement(0, 0)
     get_measurement = Measurement.get
-    measurements = [
-        get_measurement(console, options, renderable) for renderable in renderables
-    ]
+    measurements = [get_measurement(console, options, renderable) for renderable in renderables]
     measured_width = Measurement(
         max(measurements, key=itemgetter(0)).minimum,
         max(measurements, key=itemgetter(1)).maximum,

@@ -6,7 +6,8 @@ from dataclasses import dataclass, field
 from itertools import islice
 from traceback import walk_tb
 from types import ModuleType, TracebackType
-from typing import Any, Callable, Iterable, Sequence
+from typing import Any
+from collections.abc import Callable, Iterable, Sequence
 
 from pygments.lexers import guess_lexer_for_filename
 from pygments.token import Comment, Keyword, Name, Number, Operator, String
@@ -161,9 +162,7 @@ def install(
             tb_data = kwargs
             default_showtraceback(*args, **kwargs)
 
-        def ipy_display_traceback(
-            *args: Any, is_syntax: bool = False, **kwargs: Any
-        ) -> None:
+        def ipy_display_traceback(*args: Any, is_syntax: bool = False, **kwargs: Any) -> None:
             """Internally called traceback from ip._showtraceback"""
             nonlocal tb_data
             exc_tuple = ip._get_exc_info()
@@ -303,12 +302,8 @@ class Traceback:
         if trace is None:
             exc_type, exc_value, traceback = sys.exc_info()
             if exc_type is None or exc_value is None or traceback is None:
-                raise ValueError(
-                    "Value for 'trace' required if not called in except: block"
-                )
-            trace = self.extract(
-                exc_type, exc_value, traceback, show_locals=show_locals
-            )
+                raise ValueError("Value for 'trace' required if not called in except: block")
+            trace = self.extract(exc_type, exc_value, traceback, show_locals=show_locals)
         self.trace = trace
         self.width = width
         self.code_width = code_width
@@ -327,9 +322,9 @@ class Traceback:
         self.suppress: Sequence[str] = []
         for suppress_entity in suppress:
             if not isinstance(suppress_entity, str):
-                assert (
-                    suppress_entity.__file__ is not None
-                ), f"{suppress_entity!r} must be a module with '__file__' attribute"
+                assert suppress_entity.__file__ is not None, (
+                    f"{suppress_entity!r} must be a module with '__file__' attribute"
+                )
                 path = os.path.dirname(suppress_entity.__file__)
             else:
                 path = suppress_entity
@@ -596,9 +591,7 @@ class Traceback:
                     continue
 
                 cause = exc_value.__context__
-                if cause is not None and not getattr(
-                    exc_value, "__suppress_context__", False
-                ):
+                if cause is not None and not getattr(exc_value, "__suppress_context__", False):
                     exc_type = cause.__class__
                     exc_value = cause
                     traceback = cause.__traceback__
@@ -611,9 +604,7 @@ class Traceback:
 
         return trace
 
-    def __rich_console__(
-        self, console: Console, options: ConsoleOptions
-    ) -> RenderResult:
+    def __rich_console__(self, console: Console, options: ConsoleOptions) -> RenderResult:
         theme = self.theme
         background_style = theme.get_background_style()
         token_style = theme.get_style_for_token

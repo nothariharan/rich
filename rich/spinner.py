@@ -35,9 +35,7 @@ class Spinner:
             spinner = SPINNERS[name]
         except KeyError:
             raise KeyError(f"no spinner called {name!r}")
-        self.text: "RenderableType | Text" = (
-            Text.from_markup(text) if isinstance(text, str) else text
-        )
+        self.text: RenderableType | Text = Text.from_markup(text) if isinstance(text, str) else text
         self.name = name
         self.frames = cast(list[str], spinner["frames"])[:]
         self.interval = cast(float, spinner["interval"])
@@ -47,14 +45,10 @@ class Spinner:
         self.frame_no_offset: float = 0.0
         self._update_speed = 0.0
 
-    def __rich_console__(
-        self, console: "Console", options: "ConsoleOptions"
-    ) -> "RenderResult":
+    def __rich_console__(self, console: "Console", options: "ConsoleOptions") -> "RenderResult":
         yield self.render(console.get_time())
 
-    def __rich_measure__(
-        self, console: "Console", options: "ConsoleOptions"
-    ) -> Measurement:
+    def __rich_measure__(self, console: "Console", options: "ConsoleOptions") -> Measurement:
         text = self.render(0)
         return Measurement.get(console, options, text)
 
@@ -73,9 +67,7 @@ class Spinner:
         frame_no = ((time - self.start_time) * self.speed) / (
             self.interval / 1000.0
         ) + self.frame_no_offset
-        frame = Text(
-            self.frames[int(frame_no) % len(self.frames)], style=self.style or ""
-        )
+        frame = Text(self.frames[int(frame_no) % len(self.frames)], style=self.style or "")
 
         if self._update_speed:
             self.frame_no_offset = frame_no
@@ -85,12 +77,11 @@ class Spinner:
 
         if not self.text:
             return frame
-        elif isinstance(self.text, (str, Text)):
+        if isinstance(self.text, (str, Text)):
             return Text.assemble(frame, " ", self.text)
-        else:
-            table = Table.grid(padding=1)
-            table.add_row(frame, self.text)
-            return table
+        table = Table.grid(padding=1)
+        table.add_row(frame, self.text)
+        return table
 
     def update(
         self,
